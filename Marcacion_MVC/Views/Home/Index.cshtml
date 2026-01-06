@@ -1,0 +1,112 @@
+﻿@{
+    ViewBag.Title = "Inicio";
+}
+<style>
+
+    .clock {
+        font-size: 40px;
+        color: #333;
+    }
+
+    .time {
+        background-color: #fff;
+        border-radius: 5px;
+    }
+</style>
+
+<div class="card text-center">
+    <div class="card-header">
+        <div class="clock">
+            <h3>Marcación diaria</h3>
+            <div class="time" id="time">00:00:00</div>
+            @if (ViewBag.MensajeMarcacion != "")
+            {
+                string Msg = ViewBag.MensajeMarcacion;
+                if (Msg.Contains("Error"))
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert"> 
+                        <h5>
+                            <strong>@Msg!</strong> 
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                else
+                { 
+                    <div class="alert alert-success alert-dismissible fade show" role="alert"> 
+                        <h5>
+                            <strong>@Msg!</strong> 
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+    <div class="card-body">
+        <form action="~/" method="post"  onsubmit="Deshabilitar()" >
+            <div class="row"> 
+                <div class="col-12">
+                    <img src="~/Content/img/marcar.png" width="150" height="150" alt="Asistencia" />
+                </div>
+                <div class="col-3"></div>
+                <div class="col-6">
+                    <label>Usuario</label>
+                    <input type="text" class="form-control" required name="asisClave" id="asisClave" autocomplete="off" placeholder="Usuario" value="" />
+                    <hr />
+                </div>
+
+                <div class="col-3"></div>
+                <div class="col-3"></div>
+                <div class="col-6">
+                    <label>Contraseña</label>
+                    <input type="password" class="form-control" required name="claveAsis" id="claveAsis" autocomplete="off" placeholder="Contraseña" value="" />
+                    <hr />
+                </div>
+                <div class="col-3"></div>
+            </div>
+            <button class="btn btn-success" id="btnMarcar"  type="submit">Marcar</button>
+        </form>
+    </div>
+    <div class="card-footer"></div>
+</div>
+
+@section scripts
+{
+    <script>
+        function Deshabilitar() { 
+            var boton = document.getElementById('btnMarcar');
+            boton.disabled = true;
+            boton.textContent = "Marcando...";
+        }
+        $(document).ready(function () {
+            var asisClave = document.getElementById("asisClave");
+            var claveAsis = document.getElementById("claveAsis");
+            asisClave.focus(); // Hace foco en el segundo input
+        });
+        function handleKeyPress(event) {
+            if (event.keyCode === 13) { // Verifica si se presionó la tecla Enter
+                event.preventDefault(); // Evita el comportamiento predeterminado del Enter (enviar formulario)
+                var nextInput = document.getElementById("claveAsis");
+                nextInput.focus(); // Hace foco en el segundo input
+            }
+        }
+
+        // Agrega el evento keypress al primer input
+        document.getElementById("asisClave").addEventListener("keypress", handleKeyPress);
+
+        function updateClock() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+
+            const timeString = `${hours}:${minutes}:${seconds}`;
+
+            document.getElementById('time').textContent = timeString;
+        }
+
+        setInterval(updateClock, 1000);
+
+    </script>
+    }

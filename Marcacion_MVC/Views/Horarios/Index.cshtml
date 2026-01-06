@@ -1,0 +1,322 @@
+﻿@using Marcacion_MVC.Models.Horarios
+
+@model Model_Listas 
+@using Marcacion_MVC.Models.Login;
+@{
+    ViewBag.Title = "Horarios";
+    Sessiones _sessiones = new Sessiones(); 
+    string Permiso = _sessiones.getSession("Permiso");
+}
+<link href="~/Content/flatpickr.min.css" rel="stylesheet" />
+<script src="~/Scripts/flatpickr.js"></script>
+<style>
+    .time-picker-input {
+        padding: 10px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        width: 120px;
+        text-align: center;
+    }
+</style>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Horarios disponibles</h2>
+        <h2>🕛​🕐​🕑​🕒​🕓​🕔​​🕕​🕖​🕗​🕘​🕙​🕚​</h2>
+    </div>
+    <div class="card-body">
+        <form action="~/Horarios/Mostrar" method="post">
+            <label class="form-label">
+                Sucursal
+            </label>
+            @if (Model.Sucursales != null)
+            {
+                string selectedOption = ViewBag.Sucursal;
+                @Html.DropDownListFor(model => model.Sucursales, Model.Sucursales.Select(x => new SelectListItem { Value = x, Text = x == "0" ? "OFICINA" : x, Selected = x == selectedOption }), new { @class = "form-select selectSearch", @style = "max-width:100% !important" })
+            }
+            <button class="btn btn-secondary">Mostrar</button>
+        </form>
+
+        @if (Model.lstHorarios != null)
+        {
+            <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#AddHorario">Agregar</button>
+
+            <div class="accordion" id="AcordionHoraDisponible">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="panelsStayOpen-Mostrar-Disponibles">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-Disponibles" aria-expanded="false" aria-controls="panelsStayOpen-Disponibles">
+                            Horarios Disponibles
+                        </button>
+                    </h2>
+                    <div id="panelsStayOpen-Disponibles" class="accordion-collapse collapse" aria-labelledby="panelsStayOpen-Mostrar-Disponibles">
+                        <div class="accordion-body">
+                            <table class="table table-sm table-hover table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Jornada</th>
+                                        <th>HoraInicio</th>
+                                        <th>HoraFinal</th>
+                                        <th>TiempoDescanso</th>
+                                        <th>Estado</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.lstHorarios.Where(x => x.Estado == "ACTIVO"))
+                                    {
+                                        <tr>
+                                            <td>@item.nkey</td>
+                                            <td>
+                                                @item.Jornada
+                                            </td>
+                                            <td>@item.HoraInicio</td>
+                                            <td>@item.HoraFinal</td>
+                                            <td>@item.TiempoDescanso</td>
+                                            <td>@item.Estado</td>
+                                            <td>
+                                                @if (@item.Estado == "ACTIVO")
+                                                {
+                                                    <a href="~/Horarios/Blocked/@item.nkey" class="btn btn-danger"><i class="fa fa-ban" aria-hidden="true"></i>Bloquear</a>
+                                                    if (Permiso == "3" || Permiso == "4" || Permiso == "5")
+                                                    {
+                                                        <button class="btn btn-info" onclick="Cambiar(@item.nkey)" data-bs-toggle="modal" data-bs-target="#Editar"><i class="fa fa-pen" aria-hidden="true"></i>Editar</button>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <a href="~/Horarios/unlock/@item.nkey" class="btn btn-success"><i class="fa fa-check" aria-hidden="true"></i>Desbloquear</a>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--horarios Bloqueados-->
+            
+    <div class="accordion" id="AcordionHoraBloqueado">
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="panelsStayOpen-Mostrar-Bloqueados">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-Bloqueados" aria-expanded="false" aria-controls="panelsStayOpen-Bloqueados">
+                    Horarios Bloqueados
+                </button>
+            </h2>
+            <div id="panelsStayOpen-Bloqueados" class="accordion-collapse collapse" aria-labelledby="panelsStayOpen-Mostrar-Bloqueados">
+                <div class="accordion-body">
+                    <table class="table table-sm table-hover table-bordered">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Jornada</th>
+                                <th>HoraInicio</th>
+                                <th>HoraFinal</th>
+                                <th>TiempoDescanso</th>
+                                <th>Estado</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.lstHorarios.Where(x => x.Estado == "BLOQUEADO"))
+                            {
+                                <tr>
+                                    <td>@item.nkey</td>
+                                    <td>
+                                        @item.Jornada
+                                    </td>
+                                    <td>@item.HoraInicio</td>
+                                    <td>@item.HoraFinal</td>
+                                    <td>@item.TiempoDescanso</td>
+                                    <td>@item.Estado</td>
+                                    <td>
+                                        @if (@item.Estado == "ACTIVO")
+                                        {
+                                            <a href="~/Horarios/Blocked/@item.nkey" class="btn btn-danger"><i class="fa fa-ban" aria-hidden="true"></i>Bloquear</a>
+
+                                            if (Permiso == "3" || Permiso == "4" || Permiso == "5")
+                                            {
+                                                <button class="btn btn-info" onclick="Cambiar(@item.nkey)" data-bs-toggle="modal" data-bs-target="#Editar"><i class="fa fa-pen" aria-hidden="true"></i>Editar</button>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <a href="~/Horarios/unlock/@item.nkey" class="btn btn-success"><i class="fa fa-check" aria-hidden="true"></i>Desbloquear</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+    </div>
+    <div class="card-footer">
+    </div>
+</div>
+
+<div class="modal fade" id="AddHorario" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Agregar nuevo horario</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="~/Horarios/Agregar" class="text-center" method="post">
+                    <input type="hidden" name="Sucursal" id="Sucursal" value="@ViewBag.Sucursal" />
+                    <label class="form-label">
+                        Tipo de horario
+                    </label><br />
+                    <select class="form-select-lg" required name="Tipo" id="Tipo">
+                        <option value="">--Seleccione tipo de jornada--</option>
+                        <option value="1">Jornada completa</option>
+                        <option value="2">Media jornada</option>
+                    </select>
+                    <hr />
+                    <label class="form-label">Hora Inicio</label>
+                    <input type="text" autocomplete="off" id="HoraIni" name="HoraIni" class="time-picker-input" placeholder="AgregarHora">
+                    <label class="form-label">Hora Final</label>
+                    <input type="text" id="HoraFinal" autocomplete="off" name="HoraFinal" class="time-picker-input" placeholder="AgregarHora">
+                    <button class="btn btn-success" type="submit">Guardar</button>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="Editar" tabindex="-1" aria-labelledby="Editar" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="~/Horarios/CambiarTiempoDescanso" method="post">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">Modificar Tiempo descanso</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <input type="hidden" name="nkey" id="nkey" value="" />
+                        <input type="hidden" name="Sucursal" id="Sucursal" value="@ViewBag.Sucursal" />
+                        <div class="col-12">
+                            <label>
+                                Minutos:
+                            </label>
+                            <input type="number" class="form-control" name="Tiempo" id="Tiempo" required value="" />
+                            <label>
+                                Tipo de jornada:
+                            </label>
+                            <select name="Tipo" required id="Tipo" class="form-select-sm">
+                                <option value="">Selecciones Tipo</option>
+                                <option value="1">Completa</option>
+                                <option value="2">Media Jornada</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="Cerrar" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            flatpickr("#HoraIni", {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: "H:i",
+                time_24hr: false,
+                defaultHour: 12,
+                defaultMinute: 0,
+                allowInput: true, // Permite la entrada manual
+                onClose: function (selectedDates, dateStr, instance) {
+                    let timeValue = dateStr.split(":");
+                    let hours = parseInt(timeValue[0], 10);
+                    let minutes = parseInt(timeValue[1], 10);
+
+                    // Validación de horas y minutos
+                    if (isNaN(hours) || hours < 0 || hours > 23) {
+                        hours = instance.config.defaultHour;
+                    }
+                    if (isNaN(minutes) || minutes < 0 || minutes > 59) {
+                        minutes = instance.config.defaultMinute;
+                    }
+
+                    // Establecer la hora validada en el input
+                    instance.setDate(new Date().setHours(hours, minutes), true);
+                }
+            });
+            flatpickr("#HoraFinal", {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: "H:i",
+                time_24hr: false,
+                defaultHour: 12,
+                defaultMinute: 0,
+                allowInput: true, // Permite la entrada manual
+                onClose: function (selectedDates, dateStr, instance) {
+                    let timeValue = dateStr.split(":");
+                    let hours = parseInt(timeValue[0], 10);
+                    let minutes = parseInt(timeValue[1], 10);
+
+                    // Validación de horas y minutos
+                    if (isNaN(hours) || hours < 0 || hours > 23) {
+                        hours = instance.config.defaultHour;
+                    }
+                    if (isNaN(minutes) || minutes < 0 || minutes > 59) {
+                        minutes = instance.config.defaultMinute;
+                    }
+
+                    // Establecer la hora validada en el input
+                    instance.setDate(new Date().setHours(hours, minutes), true);
+                }
+            });
+        });
+
+        function Cambiar(nkey) {
+            $("#nkey").val(nkey);
+        }
+        function CambiarTiempoDescanso()
+        {
+            var xnkey = $("#nkey").val();
+            var Hora = $("#Hora").val();
+            var jsonData= {
+                nkey : xnkey,
+                Tiempo: Hora
+            }
+            $.ajax({
+                type: "POST",
+                url: "@Url.Content("~/Horarios/CambiarTiempoDescanso")",
+                contentType: "application/json; charset=utf-8",
+                data: JSON.stringify(jsonData),
+                dataType: "json",
+                success: function (response) {
+                    // Maneja la respuesta del servidor si es necesario
+                    if (response.includes("Error-"))
+                        Swal.fire('ERROR', response, 'warning')
+                    else if (response.includes("ERROR"))
+                        Swal.fire('ADVERTENCIA', response, 'error')
+                    else
+                        Swal.fire('COMPLETADO', response, 'success')
+                },
+                error: function (error) {
+                    // Maneja errores si los hay
+                    alert(error);
+                }
+            });
+        }
+
+    </script>
+}

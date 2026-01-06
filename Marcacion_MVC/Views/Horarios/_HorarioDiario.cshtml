@@ -1,0 +1,285 @@
+﻿@model  Marcacion_MVC.Models.Horarios.Model_Listas
+@using Newtonsoft.Json;
+@using Marcacion_MVC.Models.Login;
+@{
+    Sessiones _sessiones = new Sessiones();
+    string Permiso = _sessiones.getSession("Permiso");
+}
+<div class="card">
+    <div class="card-header">
+        <h2>Asignacion de horario diario</h2>
+    </div>
+    <div class="card-body">
+        <form action="~/Horarios/Diario" name="frmDia" method="post">
+            <label class="form-label">
+                Sucursal
+            </label>
+            @if (Model.Sucursales != null)
+            {
+                string selectedOption = ViewBag.Sucursal;
+                @Html.DropDownListFor(model => model.Sucursales, Model.Sucursales.Select(x => new SelectListItem { Value = x, Text = x == "0" ? "OFICINA" : x }), new { @class = "form-select selectSearch", @style = "max-width:100% !important" })
+            }
+            <label class="form-label">
+                Semana
+            </label>
+            <input type="week" class="form-control-lg" id="semanaDia" required name="semanaDia" value="@ViewBag.Diario" />
+            <button class="btn btn-info" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+
+        @if (Model != null && Model.ListEmpleaDiarios != null)
+        {
+            <table class="table table-bordered table-sm table-responsive">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Lunes</th>
+                        <th>Martes</th>
+                        <th>Miercoles</th>
+                        <th>Jueves</th>
+                        <th>Viernes</th>
+                        <th>Sabado</th>
+                        <th>Domingo</th>
+                        <th>Horas</th>
+                        <th>Descanso</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.ListEmpleaDiarios)
+                    {
+                        decimal totalHoras = 0.00m;
+                        decimal HorasDescaso = 0.00m;
+                        if ((Permiso == "1" || Permiso == "7") && (item.Puesto == "1" || item.Puesto == "7"))
+                        {
+                            <tr>
+                                <td>@item.nkey</td>
+                                <td title="@item.Sucursal">@item.Nombre</td>
+                                @foreach (var Dias in item.horarioAsignados)
+                                {
+                                    bool pasar = false;
+                                    if (Dias.HoraFinal < Dias.HoraInicio)
+                                    {
+                                        Dias.HoraFinal = Dias.HoraFinal.Add(new TimeSpan(24, 0, 0));
+                                        pasar = true;
+
+                                    }
+                                    TimeSpan diferencia = Dias.HoraFinal - Dias.HoraInicio;
+                                    if (pasar)
+                                    {
+                                        Dias.HoraFinal = Dias.HoraFinal.Subtract(new TimeSpan(24, 0, 0));
+                                    }
+                                    <td data-titulo="@Dias.Fecha.ToShortDateString()">
+                                        @if (Dias.DiaLibro > 0)
+                                        {
+                                            <select class="form-select-sm horario-select" name="Horario">
+                                                <option value="">--Dia libre--</option>
+                                                @foreach (var item2 in Model.lstHorarios)
+                                                {
+                                                    DateTime HoraInicio = DateTime.Today + item2.HoraInicio;
+                                                    DateTime HoraFinal = DateTime.Today + item2.HoraFinal;
+                                                    if (Dias.Id_Horario == item2.nkey)
+                                                    {
+                                                        <option value="@item2.nkey" selected>@HoraInicio.ToString("hh:mm tt")-@HoraFinal.ToString("hh:mm tt")</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@item2.nkey">@HoraInicio.ToString("hh:mm tt")-@HoraFinal.ToString("hh:mm tt")</option>
+                                                    }
+                                                }
+                                            </select>
+                                        }
+                                        else if (Dias.MedioDia > 0)
+                                        {
+                                            <select disabled class="form-select-sm horario-select" name="Horario">
+                                                <option value="">--Selecione horario--</option>
+                                                @foreach (var item2 in Model.lstHorarios)
+                                                {
+                                                    DateTime HoraInicio = DateTime.Today + item2.HoraInicio;
+                                                    DateTime HoraFinal = DateTime.Today + item2.HoraFinal;
+                                                    if (Dias.Id_Horario == item2.nkey)
+                                                    {
+                                                        <option value="@item2.nkey" selected>@HoraInicio.ToString("hh:mm tt")-@HoraFinal.ToString("hh:mm tt")</option>
+                                                    }
+
+                                                }
+                                            </select>
+                                        }
+                                        else
+                                        {
+                                            <select disabled class="form-select-sm horario-select" name="Horario">
+                                                <option value="">--Selecione horario--</option>
+                                                @foreach (var item2 in Model.lstHorarios)
+                                                {
+                                                    DateTime HoraInicio = DateTime.Today + item2.HoraInicio;
+                                                    DateTime HoraFinal = DateTime.Today + item2.HoraFinal;
+                                                    if (Dias.Id_Horario == item2.nkey)
+                                                    {
+                                                        <option value="@item2.nkey" selected>@HoraInicio.ToString("hh:mm tt")-@HoraFinal.ToString("hh:mm tt")</option>
+                                                    }
+                                                }
+                                            </select>
+                                        }
+                                    </td>
+                                    if (Dias.RestarDescanso)
+                                    {
+                                        if (Dias.TiempoDescanso.TotalHours >= 0.1)
+                                        {
+                                            HorasDescaso +=(decimal) Dias.TiempoDescanso.TotalHours;
+
+                                            totalHoras += (decimal)(diferencia.TotalHours - Dias.TiempoDescanso.TotalHours);
+                                        }
+                                        else
+                                        {
+                                            totalHoras += (decimal)diferencia.TotalHours;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        HorasDescaso += (decimal)Dias.TiempoDescanso.TotalHours;
+                                        totalHoras += (decimal)diferencia.TotalHours;
+                                    }
+                                }
+                                <td class="total-horas">
+                                    @totalHoras.ToString("0.00") Horas
+                                </td>
+                                <td class="total-Descanso">
+                                    @HorasDescaso.ToString("0.00") Horas
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            <tr>
+                                <td>@item.nkey</td>
+                                <td title="@item.Sucursal">@item.Nombre</td>
+                                @foreach (var Dias in item.horarioAsignados)
+                                {
+                                    bool pasar = false;
+                                    if (Dias.HoraFinal < Dias.HoraInicio)
+                                    {
+                                        Dias.HoraFinal = Dias.HoraFinal.Add(new TimeSpan(24, 0, 0));
+                                        pasar = true;
+                                    }
+                                    TimeSpan diferencia = Dias.HoraFinal - Dias.HoraInicio;
+                                    if (pasar)
+                                    {
+                                        Dias.HoraFinal = Dias.HoraFinal.Subtract(new TimeSpan(24, 0, 0));
+                                    }
+                                    <td data-titulo="@Dias.Fecha.ToShortDateString()">
+                                        @if (Dias.DiaLibro > 0)
+                                        {
+                                            <select class="form-select-sm horario-select" name="Horario">
+                                                <option value="">--Dia libre--</option>
+                                                @foreach (var item2 in Model.lstHorarios)
+                                                {
+                                                    DateTime HoraInicio = DateTime.Today + item2.HoraInicio;
+                                                    DateTime HoraFinal = DateTime.Today + item2.HoraFinal;
+                                                    if (Dias.Id_Horario == item2.nkey)
+                                                    {
+                                                        <option value="@item2.nkey" selected>@HoraInicio.ToString("hh:mm tt")-@HoraFinal.ToString("hh:mm tt")</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@item2.nkey">@HoraInicio.ToString("hh:mm tt")-@HoraFinal.ToString("hh:mm tt")</option>
+                                                    }
+                                                }
+                                            </select>
+                                        }
+                                        else if (Dias.MedioDia > 0)
+                                        {
+                                            <select class="form-select-sm horario-select" name="Horario">
+                                                <option value="">--Selecione horario--</option>
+                                                @foreach (var item2 in Model.lstHorarios)
+                                                {
+                                                    DateTime HoraInicio = DateTime.Today + item2.HoraInicio;
+                                                    DateTime HoraFinal = DateTime.Today + item2.HoraFinal;
+                                                    if (Dias.Id_Horario == item2.nkey)
+                                                    {
+                                                        <option value="@item2.nkey" selected>@HoraInicio.ToString("hh:mm tt")-@HoraFinal.ToString("hh:mm tt")</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@item2.nkey">@HoraInicio.ToString("hh:mm tt")-@HoraFinal.ToString("hh:mm tt")</option>
+                                                    }
+                                                }
+                                            </select>
+                                        }
+                                        else
+                                        {
+                                            <select class="form-select-sm horario-select" name="Horario">
+                                                <option value="">--Selecione horario--</option>
+                                                @foreach (var item2 in Model.lstHorarios)
+                                                {
+                                                    DateTime HoraInicio = DateTime.Today + item2.HoraInicio;
+                                                    DateTime HoraFinal = DateTime.Today + item2.HoraFinal;
+                                                    if (Dias.Id_Horario == item2.nkey)
+                                                    {
+                                                        <option value="@item2.nkey" selected>@HoraInicio.ToString("hh:mm tt")-@HoraFinal.ToString("hh:mm tt")</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@item2.nkey">@HoraInicio.ToString("hh:mm tt")-@HoraFinal.ToString("hh:mm tt")</option>
+                                                    }
+                                                }
+                                            </select>
+                                        }
+                                    </td>
+                                    if (Dias.RestarDescanso)
+                                    {
+                                        if (Dias.TiempoDescanso.TotalHours >= 0.1)
+                                        {
+                                            HorasDescaso += (decimal)Dias.TiempoDescanso.TotalHours;
+                                            totalHoras += (decimal)(diferencia.TotalHours - Dias.TiempoDescanso.TotalHours);
+                                        }
+                                        else
+                                        {
+                                            totalHoras += (decimal)diferencia.TotalHours;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        HorasDescaso += (decimal)Dias.TiempoDescanso.TotalHours;
+                                        totalHoras += (decimal)diferencia.TotalHours;
+                                    }
+                                }
+                                <td class="total-horas">
+                                    @totalHoras.ToString("0.00") Horas
+                                </td>
+                                <td class="total-Descanso">
+                                    @HorasDescaso.ToString("0.00") Horas
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot>
+
+                    <tr>
+                        <td colspan="9"></td>
+                        <td>
+                            <button class="btn btn-success" onclick="guardarDatosDiario()">Guardar<i class="fa-regular fa-floppy-disk"></i></button>
+                        </td>
+                        <td></td>
+                    </tr>
+
+                </tfoot>
+            </table>
+        }
+    </div>
+    <div class="card-footer">
+        @if (Model.ListEmpleaDiarios != null)
+        {
+            <form action="~/Horarios/Notificar" method="post">
+                <input type="hidden" value="@ViewBag.Diario" name="semana" />
+                <input type="hidden" value="@ViewBag.Sucursal" name="Sucursal" />
+                <button class="btn btn-info" onclick="CargnadoEnviado()" type="submit">Notificar horarios <i class="fa-brands fa-telegram"></i></button>
+            </form>
+            <form action="~/Horarios/Descargar" method="post">
+                <input type="hidden" name="json" value="@JsonConvert.SerializeObject(Model.ListEmpleaDiarios)" />
+                <button class="btn btn-success" type="submit">Descargar <i class="fa-solid fa-file-excel"></i></button>
+            </form>
+        }
+    </div>
+</div>
+
+

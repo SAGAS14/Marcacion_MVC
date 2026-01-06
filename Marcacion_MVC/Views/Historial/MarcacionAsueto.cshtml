@@ -1,0 +1,282 @@
+﻿
+@{
+    ViewBag.Title = "MarcacionAsueto";
+}
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
+
+    .calendar-container {
+        display: flex;
+        flex-direction: column; 
+    }
+
+    .calendar-header {
+        margin-bottom: 10px;
+    }
+
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 40px);
+        gap: 5px;
+        margin-top: 10px;
+    }
+
+    .day {
+        width: 40px;
+        height: 40px;
+        text-align: center;
+        line-height: 40px;
+        border: 1px solid #ccc;
+        cursor: pointer;
+        user-select: none;
+    }
+
+        .day.selected {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+
+        .day.disabled {
+            color: #ccc;
+            pointer-events: none;
+        }
+    .dropdown {
+        position: relative;
+        display: inline-block;
+        width: 300px;
+        margin-bottom: 10px;
+    }
+
+    .dropdown-btn {
+        padding: 8px;
+        width: 100%;
+        text-align: left;
+        border: 1px solid #ccc;
+        cursor: pointer;
+        background-color: white;
+    }
+
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        width: 100%;
+        border: 1px solid #ccc;
+        background-color: white;
+        z-index: 1000;
+        max-height: 25vh;
+        overflow-y: auto;
+    }
+
+        .dropdown-content label {
+            display: block;
+            padding: 5px;
+            cursor: pointer;
+        }
+
+        .dropdown-content input[type="checkbox"] {
+            margin-right: 6px;
+        }
+
+    .dropdown.open .dropdown-content {
+        display: block;
+    }
+    .calendar-days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 5px;
+    }
+
+    .day-name {
+        padding: 5px;
+    } 
+</style>  
+@{ 
+    int mes = DateTime.Now.Month -1;
+}
+
+    <div class="row">
+        <div class="col-* col-md-2 col-sm-12">
+            <div class="calendar-container">
+                <h3 class="text-center">Filtros de asuetos</h3>
+                <div class="calendar-header text-center">
+                    <select id="month" class="form-select form-control">
+                        <option value="0" selected="@(mes==0)">Enero</option>
+                        <option value="1" selected="@(mes==1)">Febrero</option>
+                        <option value="2" selected="@(mes==2)">Marzo</option>
+                        <option value="3" selected="@(mes==3)">Abril</option>
+                        <option value="4" selected="@(mes==4)">Mayo</option>
+                        <option value="5" selected="@(mes==5)">Junio</option>
+                        <option value="6" selected="@(mes==6)">Julio</option>
+                        <option value="7" selected="@(mes==7)">Agosto</option>
+                        <option value="8" selected="@(mes==8)">Septiembre</option>
+                        <option value="9" selected="@(mes==9)">Octubre</option>
+                        <option value="10" selected="@(mes==10)">Noviembre</option>
+                        <option value="11" selected="@(mes==11)">Diciembre</option>
+                    </select>
+                    <select id="year" class="form-select form-control">
+                        <script>
+                            const currentYear = new Date().getFullYear();
+                            for (let y = currentYear - 2; y <= currentYear + 5; y++) {
+                                document.write(`<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`);
+                            }
+                        </script>
+                    </select>
+                    <button class="btn btn-dark" style="margin-top:15px" onclick="generateCalendar()">Actualizar</button>
+                </div>
+                <div class="calendar-days">
+                    <div class="day-name">Lun</div>
+                    <div class="day-name">Mar</div>
+                    <div class="day-name">Mié</div>
+                    <div class="day-name">Jue</div>
+                    <div class="day-name">Vie</div>
+                    <div class="day-name">Sáb</div>
+                    <div class="day-name">Dom</div>
+                </div>
+                <div class="calendar-grid w-100" id="calendar-grid">
+                    <!-- Días del calendario aquí -->
+                </div>
+                <div class="dropdown " style="margin-top:15px; display:flex" id="sucursalDropdown">
+                    <div class="dropdown-btn" onclick="toggleDropdown()">Seleccionar sucursales 🡣</div>
+                    <div class="dropdown-content"> 
+                        @if (ViewBag.SucDep != null)
+                        {
+                            foreach (var item in ViewBag.SucDep)
+                            {
+                                <label><input type="checkbox" value="@item"> @(item=="0"?"OFICINA": item)</label>
+                            }
+                        }
+                    </div>
+                    <div class="toggle-buttons">
+                        <button type="button" class="btn btn-primary" id="btnMarcar" onclick="toggleAllSucursales(true)">Todas</button>
+                        <button type="button" class="btn btn-dark" id="btnDesmarcar" onclick="toggleAllSucursales(false)" style="display:none;">Desmarcar</button>
+                    </div>
+                </div>
+                
+                <button class="btn btn-success" id="Buscar" style="margin-top:15px" onclick="submitSelectedDays()">Buscar 🔎​</button>
+            </div>
+
+        </div>
+        <div class="col-* col-md-1 col-12" > </div>
+        <div class="col-* col-md-8 col-12">
+            <div class="card">
+                <div class="card-header"><i class="fa fa-table"></i>Informe de asueto</div>
+                <div class="card-body">
+                    <div id="resultado-parcial"></div>
+                </div>
+                <div class="card-footer"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function toggleAllSucursales(marcar) {
+            const checkboxes = document.querySelectorAll('#sucursalDropdown input[type="checkbox"]');
+            checkboxes.forEach(cb => cb.checked = marcar);
+
+            // Mostrar el botón contrario
+            document.getElementById('btnMarcar').style.display = marcar ? 'none' : 'block';
+            document.getElementById('btnDesmarcar').style.display = marcar ? 'block' : 'none';
+        }
+        /*ACa evalua para habilitar el boton si el usurio ha descamarcado o marcado mas*/ 
+        document.querySelectorAll('#sucursalDropdown input[type="checkbox"]').forEach(cb => {
+            cb.addEventListener('change', () => {
+                const total = document.querySelectorAll('#sucursalDropdown input[type="checkbox"]').length;
+                const marcados = document.querySelectorAll('#sucursalDropdown input[type="checkbox"]:checked').length;
+
+                document.getElementById('btnMarcar').style.display = (marcados === total) ? 'none' : 'block';
+                document.getElementById('btnDesmarcar').style.display = (marcados === total) ? 'block' : 'none';
+            });
+        });
+        function toggleDropdown() {
+            document.getElementById("sucursalDropdown").classList.toggle("open");
+        }
+
+        // Captura sucursales seleccionadas
+        function getSelectedSucursales() {
+            const checkboxes = document.querySelectorAll('#sucursalDropdown input[type="checkbox"]');
+
+            return [...checkboxes].filter(c => c.checked).map(c => c.value);
+        }
+        window.addEventListener('click', function(e) {
+          if (!document.getElementById("sucursalDropdown").contains(e.target)) {
+            document.getElementById("sucursalDropdown").classList.remove("open");
+          }
+        });
+      function generateCalendar() {
+        const month = parseInt(document.getElementById('month').value);
+        const year = parseInt(document.getElementById('year').value);
+        const grid = document.getElementById('calendar-grid');
+        grid.innerHTML = "";
+
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const firstDay = new Date(year, month, 1).getDay(); // 0 = Domingo
+
+        // Ajuste para iniciar desde lunes si deseas
+        const offset = firstDay === 0 ? 6 : firstDay - 1;
+
+        for (let i = 0; i < offset; i++) {
+          const emptyCell = document.createElement("div");
+          emptyCell.classList.add("day", "disabled");
+          grid.appendChild(emptyCell);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dayCell = document.createElement("div");
+          dayCell.classList.add("day");
+          dayCell.textContent = day;
+          dayCell.addEventListener("click", function () {
+            dayCell.classList.toggle("selected");
+          });
+          grid.appendChild(dayCell);
+        }
+      }
+    function Desabilitar() {
+        const btn = document.getElementById('btnDescargar');
+        btn.disabled = true;
+        btn.textContent = 'Descargando...';
+
+        }
+      function submitSelectedDays() {
+        const selected = [...document.querySelectorAll(".day.selected")].map(el => parseInt(el.textContent));
+        const month = parseInt(document.getElementById('month').value) + 1; // para que vaya de 1-12
+        const year = parseInt(document.getElementById('year').value);
+
+        const selectedBranches = getSelectedSucursales();
+        const data = {
+            year: year,
+            month: month,
+            days: selected,
+            sucursales: selectedBranches
+          };
+          console.log(data) 
+
+          const btn = document.getElementById('Buscar');
+          btn.disabled = true;
+          btn.textContent = 'Buscando...';
+
+        // Simulación de envío a un controlador:
+          fetch('/Historial/MarcacionAsueto', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        }).then(res => res.text())
+            .then(html => {
+                document.getElementById('resultado-parcial').innerHTML = html;
+                 
+                btn.disabled = false;
+                btn.textContent = "Buscar 🔎​"; 
+            })
+            .catch(error => {
+                console.error('Error al cargar vista parcial:', error);
+        });
+      }
+
+      generateCalendar(); // Inicializa con el mes actual
+    </script>

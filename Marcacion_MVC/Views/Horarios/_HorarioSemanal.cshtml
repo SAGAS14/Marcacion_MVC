@@ -1,0 +1,169 @@
+﻿@model  Marcacion_MVC.Models.Horarios.Model_Listas
+
+@using Marcacion_MVC.Models.Login;
+@{
+    Sessiones _sessiones = new Sessiones();
+    string Permiso = _sessiones.getSession("Permiso");
+}
+    <div class="card">
+        <div class="card-header">
+            <h2>Asignacion de horario semanal</h2>
+        </div>
+        <div class="card-body">
+            <form action="~/Horarios/Semanal" name="frmSemanal" method="post">
+                <label class="form-label">
+                    Sucursal
+                </label>
+
+                @if (Model != null)
+                {
+                    if (Model.Sucursales != null)
+                    {
+                        string selectedOption = ViewBag.Sucursal;
+                        @Html.DropDownListFor(model => model.Sucursales, Model.Sucursales.Select(x => new SelectListItem { Value  = x, Text = x == "0" ? "OFICINA" : x }), new { @class = "form-select selectSearch", @style = "max-width:100% !important" })
+                    }
+                }
+                <label class="form-label">
+                    Semana
+                </label>
+                <input type="week" class="form-control-lg" required id="semana" name="semana" value="@ViewBag.Semanal" />
+                <button class="btn btn-info" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+            @if (Model != null)
+            {
+                if (Model.lstEmpleSemanal != null && Model.lstEmpleSemanal.Count > 0)
+                {
+                    <table id="HorariosSemanal" class="table table-bordered table-sm table-responsive-lg">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Sucursal</th>
+                                <th>Cargo/Departamento</th>
+                                <th>Horario</th>
+                                @if (Model.lstEmpleSemanal[0].Sucursal != "OFICINA")
+                                {
+                                    <th>Medio Dia - Horario</th>
+                                    <th>DiaLibre</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.lstEmpleSemanal)
+                            {
+                                if ((Permiso == "1" || Permiso == "7") && (item.Puesto == "1" || item.Puesto == "7"))
+                                {
+                                    continue;
+                                }
+                                else {
+                                    <tr>
+                                        <td data-titulo="ID">@item.nkey</td>
+                                        <td data-titulo="Nombre">@item.Nombre</td>
+                                        <td data-titulo="Sucursal">@item.Sucursal</td>
+                                        <td data-titulo="Cargo">@item.Cargo</td>
+                                        <td data-titulo="Horario">
+                                            @if (Model.lstHorarios != null)
+                                            {
+                                                <select class="form-select-lg" name="Horario">
+                                                    <option value="">--Selecione horario--</option>
+
+                                                    @foreach (var item2 in Model.lstHorarios.Where(x => x.Jornada == "COMPLETA"))
+                                                    {
+                                                        if (item.Id_Horario == item2.nkey)
+                                                        {
+                                                            <option value="@item2.nkey" selected>@item2.HoraInicio-@item2.HoraFinal</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@item2.nkey">@item2.HoraInicio-@item2.HoraFinal</option>
+                                                        }
+                                                    }
+                                                </select>
+                                            }
+                                            else
+                                            {
+                                                <label>No hay horarios disponibles para la sucursal</label>
+                                            }
+                                        </td>
+                                        @if (item.Sucursal != "OFICINA")
+                                        {
+                                            <td data-titulo="Dia4Horas">
+                                                <select class="form-select-lg" name="4Hora-">
+                                                    <option value="">-Selecione dia-</option>
+                                                    @foreach (var itemDia in Model.ListDias)
+                                                    {
+                                                        if (item.MedioDia == itemDia.No)
+                                                        {
+                                                            <option value="@itemDia.No" selected>@itemDia.Dia</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@itemDia.No">@itemDia.Dia</option>
+                                                        }
+                                                    }
+                                                </select>
+                                                @if (Model.lstHorarios != null)
+                                                {
+                                                    <select class="form-select-lg" name="IdCuatroHora">
+                                                        <option value="">--Selecione horario--</option>
+                                                        @foreach (var item2 in Model.lstHorarios.Where(x => x.Jornada == "MEDIA"))
+                                                        {
+                                                            if (item.Id_MedioDia == item2.nkey)
+                                                            {
+                                                                <option value="@item2.nkey" selected>@item2.HoraInicio-@item2.HoraFinal</option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item2.nkey">@item2.HoraInicio-@item2.HoraFinal</option>
+                                                            }
+                                                        }
+                                                    </select>
+                                                }
+                                                else
+                                                {
+                                                    <label>No hay horarios disponibles para la sucursal</label>
+                                                }
+                                            </td>
+                                            <td data-titulo="DiaLibre">
+                                                <select class="form-select-lg" name="DiaLibre-">
+                                                    <option value="">-Selecione dia-</option>
+                                                    @foreach (var itemDia in Model.ListDias)
+                                                    {
+                                                        if (item.DiaLibre == itemDia.No)
+                                                        {
+                                                            <option value="@itemDia.No" selected>@itemDia.Dia</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@itemDia.No">@itemDia.Dia</option>
+                                                        }
+                                                    }
+                                                </select>
+                                            </td>
+
+                                        }
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+
+                        @if (Model.lstEmpleSemanal[0].Sucursal == "OFICINA")
+                        {
+                            <tfoot>
+                                <tr>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td><button class="btn btn-info" onclick="rellenarFilas()">Rellenar Filas</button></td>
+                                </tr>
+                            </tfoot>
+                        }
+                    </table>
+                    <button class="btn btn-success" onclick="guardarDatos()">Guardar Horario</button>
+                }
+            }
+        </div>
+        <div class="card-footer">
+        </div>
+    </div>

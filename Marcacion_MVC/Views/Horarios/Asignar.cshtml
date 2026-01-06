@@ -1,0 +1,305 @@
+﻿
+@{
+    ViewBag.Title = "Asignar";
+}
+
+<div class="card">
+    <div class="card-header">
+        <nav>
+            <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                <button class="nav-link @ViewBag.Semana" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-home" type="button" role="tab" aria-controls="nav-home" aria-selected="true">Semanal</button>
+                <button class="nav-link @ViewBag.Dia" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#nav-profile" type="button" role="tab" aria-controls="nav-profile" aria-selected="false">Diario</button>
+            </div>
+        </nav>
+    </div>
+    <div class="card-body">
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade @ViewBag.Semana" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+                @Html.Partial("_HorarioSemanal")
+            </div>
+            <div class="tab-pane fade @ViewBag.Dia" id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab">
+                @Html.Partial("_HorarioDiario")
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts {
+    <script>
+
+        function rellenarFilas() {
+            // Obtener la tabla y las filas del cuerpo de la tabla
+            var tabla = document.getElementById('HorariosSemanal');
+            var filas = tabla.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+            // Obtener el valor seleccionado de la primera fila
+            var primerSelect = filas[0].getElementsByTagName('select')[0];
+            var valorSeleccionado = primerSelect.value;
+
+            // Recorrer las filas y actualizar los select
+            for (var i = 1; i < filas.length; i++) {
+                var select = filas[i].getElementsByTagName('select')[0];
+                select.value = valorSeleccionado;
+            }
+        }
+        function guardarDatos() {
+
+            Swal.fire({
+                title: "Guardando datos!",
+                text: "Por favor espere",
+                imageUrl: "@Url.Content($"~/Content/img/cargar.gif")",
+                imageWidth: 400,
+                imageHeight: 200,
+                imageAlt: "Cargando",
+                showConfirmButton: false
+            });
+            // Recorre cada fila de la tabla
+            var dataToSend = [];
+            var Sucursales = document.getElementById('Sucursales');
+            var inputWeek = document.getElementById('semana');
+            // Obtén el valor del input week
+            var sem = inputWeek.value;
+            var Sucursal = Sucursales.value;
+            $("#HorariosSemanal tbody tr").each(function () {
+                var rowData = {};
+                // Recopila los valores de ID, Nombre, Horario, Dia4Horas y DiaLibre
+                rowData["ID"] = $(this).find("td[data-titulo='ID']").text();
+                rowData["Nombre"] = $(this).find("td[data-titulo='Nombre']").text();
+                rowData["Horario"] = $(this).find("select[name^='Horario']").val();
+                rowData["CuatroHoras"] = $(this).find("select[name^='4Hora-']").val();
+                rowData["DiaLibre"] = $(this).find("select[name^='DiaLibre-']").val();
+                rowData["IdCuatroHora"] = $(this).find("select[name^='IdCuatroHora']").val();
+                rowData["Semana"] = sem;
+                rowData["Sucursal"] = Sucursal;
+                dataToSend.push(rowData);
+            });
+
+            // En este punto, 'dataToSend' contiene los datos de la tabla, incluyendo los IDs únicos
+
+            // Enviar los datos al controlador MVC mediante una solicitud AJAX
+            $.ajax({
+                type: "POST",
+                url:"@Url.Content("~/Horarios/AsignarSemanal")", // Reemplaza "/Tabla/GuardarDatos" con la URL correcta de tu controlador
+                data: JSON.stringify(dataToSend),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    // Maneja la respuesta del servidor si es necesario
+                    Swal.fire('Registro completo', response.message, 'success')
+                },
+                error: function (error) {
+                    // Maneja errores si los hay
+                    Swal.fire('Ocurrio un error', response.message, 'error')
+                }
+            });
+        }
+
+        function verificarHorasTotales() {
+            var filas = document.querySelectorAll('tbody tr');
+            var horasObjetivo = 44; // Número de horas objetivo
+            var result = false;
+            for (var i = 0; i < filas.length; i++) {
+                var fila = filas[i];
+                var celdaHoras = fila.querySelector('.total-horas'); // Celda de horas totales
+                // Obtener y analizar el valor de horas de la celda
+                var horasTexto = celdaHoras.textContent.trim();
+                var horas = parseFloat(horasTexto.split(' ')[0]); // Extraer el valor numérico de horas
+                //Verificar si las horas son iguales a las horas objetivo
+                if (horas === horasObjetivo || horas === 0 || horas === 39) {
+                    result = true; // Si alguna fila no tiene 44 horas, devolver false
+                }
+                else {
+                    return false; // si hay alguna fila con horas diferetes
+                }
+            }
+            return result; // Si todas las filas tienen 44 horas, devolver true
+        }
+
+        function guardarDatosDiario() {
+            // Recorre cada fila de la tabla
+            Swal.fire({
+                title: "Guardando datos!",
+                text: "Por favor espere",
+                imageUrl: "@Url.Content($"~/Content/img/cargar.gif")",
+                imageWidth: 400,
+                imageHeight: 200,
+                imageAlt: "Cargando",
+                showConfirmButton: false
+            });
+            if (verificarHorasTotales()) {
+                var dataToSend = [];
+                var Sucursales = document.getElementById('Sucursales');
+                var inputWeek = document.getElementById('semanaDia');
+                // Obtén el valor del input week
+                var sem = inputWeek.value;
+                var Sucursal = Sucursales.value;
+                var datosAgrupados = [];
+                var Lote = [];
+                // Recorre cada fila de la tabla
+                $('table tbody tr').each(function () {
+                    var fila = $(this);
+                    // Obtiene el ID y el Nombre de la fila actual
+                    var id = fila.find('td:eq(0)').text();
+                    var nombre = fila.find('td:eq(1)').text();
+
+                    // Objeto para almacenar los datos de esta fila
+                    var datosFila = {
+                        ID: id,
+                        Nombre: nombre,
+                        Semana: sem,
+                        Sucursal: Sucursal,
+                        Horarios: []
+                    };
+
+                    // Recorre las celdas de fecha con selects
+                    fila.find('td[data-titulo]').each(function () {
+                        var celda = $(this);
+                        // Obtiene la fecha desde el atributo data-titulo
+                        var fecha = celda.data('titulo');
+                        // Encuentra el select en la celda actual
+                        var select = celda.find('select[name="Horario"]');
+                        // Obtiene el valor del select (horario)
+                        var horario = select.val();
+                        // Agrega los datos de esta celda al objeto datosFila
+                        datosFila.Horarios.push({
+                            Fecha: fecha,
+                            IdHorario: horario
+                        });
+                    });
+
+                    // Agrega los datos de esta fila al arreglo datosAgrupados
+                    datosAgrupados.push(datosFila);
+                });
+
+                // En este punto, 'dataToSend' contiene los datos de la tabla, incluyendo los IDs únicos
+
+                // Enviar los datos al controlador MVC mediante una solicitud AJAX
+                let loteSize = 50;
+
+                let totalSolicitudes = Math.ceil(datosAgrupados.length / loteSize); // Calcula cuántas solicitudes habrá en total
+                let solicitudesCompletadas = 0; // Contador para las solicitudes completadas
+                let huboError = false; // Indicador de si hubo algún error
+
+                for (let i = 0; i < datosAgrupados.length; i += loteSize) {
+                    Lote = datosAgrupados.slice(i, i + loteSize);
+                    $.ajax({
+                        type: "POST",
+                        url: "@Url.Content("~/Horarios/AsignarDiario")", // Reemplaza "/Tabla/GuardarDatos" con la URL correcta de tu controlador
+                        data: JSON.stringify(Lote),
+                        contentType: "application/json; charset=utf-8",
+                        dataType: "json",
+                        success: function (response) {
+                            solicitudesCompletadas++; // Incrementa el contador de solicitudes completadas
+
+                            if (response.success) {
+                                // Todo salió bien, pero no hacemos nada específico aquí
+                            } else {
+                                huboError = true; // Marca que hubo un error
+                                console.error('Error en respuesta:', response.message);
+                            }
+                            // Comprueba si todas las solicitudes se han completado
+                            if (solicitudesCompletadas === totalSolicitudes) {
+                                if (huboError) {
+                                    Swal.fire('Error', 'Hubo problemas con algunas solicitudes.', 'warning');
+                                } else {
+                                    Swal.fire('Registro completo', response.message, 'success');
+                                }
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            solicitudesCompletadas++; // Incrementa el contador de solicitudes completadas
+                            huboError = true; // Marca que hubo un error
+
+                            console.error("Error: ", error); // Log error in console
+                            console.error("Status: ", status);
+                            console.error("Response: ", xhr.responseText); // Log full server response
+
+                            // Comprueba si todas las solicitudes se han completado
+                            if (solicitudesCompletadas === totalSolicitudes) {
+                                Swal.fire('Error', 'Hubo problemas con algunas solicitudes. Verifica los errores en la consola.', 'warning');
+                            }
+                        }
+                    });
+                }
+            } else {
+                Swal.fire('ERROR', 'Hay algunos empleados que no tienen 44 horas a la semana, verifique', 'warning')
+            }
+        }
+
+        function calcularHorasTotales(fila)
+        {
+            var totalHoras = 0.0;
+            var tiempoDescanso = 0.0;
+            var horariosSeleccionados = [];
+
+            var Sucursales = document.getElementById('Sucursales');
+            let Sucursal = Sucursales.value;
+            // Encuentra todos los selectores de horario en la fila actual
+            fila.find(".horario-select").each(function () {
+                var valorSeleccionado = $(this).val();
+                if (valorSeleccionado) {
+                    horariosSeleccionados.push(valorSeleccionado);
+                }
+            }); 
+            // Realiza una solicitud AJAX para obtener las horas de la base de datos
+            $.ajax({
+                url: '@Url.Action("ObtenerHoras", "Horarios")',
+                method: 'get',
+                dataType: 'json',
+                data: { Sucursal: Sucursal },  // Envío del parámetro Sucursal
+                success: function (response) {
+                    var horasMap = {}
+                    var horasDescanso = {}
+                    console.log(response);
+                    $.each(response, function (index, value) {
+                        horasMap[value.nkey] = value.CantidadHoras;
+                        if (value.RestarTiempoDescanso) {
+                            horasDescanso[value.nkey] = value.TiempoDescanso.TotalMinutes;
+                        }
+                    });
+
+                   // console.log(horasMap);
+                   // console.log(horasDescanso);
+                    $.each(horariosSeleccionados, function (index, value) {
+                        if (horasMap.hasOwnProperty(value)) {
+                            totalHoras += horasMap[value]; 
+                            if (horasDescanso.hasOwnProperty(value)) {
+                                tiempoDescanso += horasDescanso[value];
+                            }
+                        }
+                    });
+
+                    fila.find(".total-Descanso").text((tiempoDescanso / 60).toFixed(2) + " Horas");
+                    // Obtener el valor de descanso desde la celda correspondiente
+                        totalHoras -= (tiempoDescanso / 60);
+                    
+                    // Actualiza el valor de horas totales en la última columna de la fila
+                    fila.find(".total-horas").text(totalHoras.toFixed(2) + " Horas");
+
+
+                    // Cambiar el color de fondo según las horas totales
+                    if (totalHoras > 44) {
+                        fila.css({ "background-color": "#FF3F3F", "color": "black" });
+                    } else if (totalHoras === 44 || totalHoras === 39) {
+                        fila.css({ "background-color": "#58FA58", "color": "white" });
+                    } else {
+                        fila.css({ "background-color": "", "color": "black" }); // Restablece el color de fondo si no se superan las 44 horas
+                    }
+                },
+                error: function (error) {
+                    console.error("Error al obtener las horas de la base de datos:", error);
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            // Manejar cambios en los selectores de clase 'horario-select'
+            $(".horario-select").on("change", function () {
+                var fila = $(this).closest("tr");
+                fila.find(".total-horas").text("Recalculando...");
+                fila.find(".total-Descanso").text("Recalculando...");
+                calcularHorasTotales(fila);
+            });
+
+        });
+    </script> 
+}

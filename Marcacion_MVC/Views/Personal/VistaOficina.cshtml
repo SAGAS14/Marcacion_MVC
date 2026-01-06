@@ -1,0 +1,78 @@
+﻿@using Marcacion_MVC.Models.Login
+@{ 
+    Sessiones _sessiones = new Sessiones();
+    string Permiso = _sessiones.getSession("Permiso");
+}
+<table class="table table-bordered table-sm" id="TablePersonal">
+    <thead>
+        <tr>
+            <td>ID</td>
+            <td>Nombre</td>
+            <td>CodAsist</td>
+            <td>Departamento</td>
+            <td>Notificar</td>
+            <td>Estado</td>
+            <td>Acciones</td>
+        </tr>
+    </thead>
+    <tbody>
+
+        @if (Model.lstPersonas != null)
+        {
+            foreach (var item in Model.lstPersonas)
+            {
+                string Color = item.Activo == true ? "" : "#ff9e89";
+                <tr style="background-color: @Color">
+                    <td data-titulo="ID">
+                        @item.NKey
+                    </td>
+                    <td data-titulo="Nombre">
+                        @item.Nombre @item.Apellido
+                    </td>
+                    <td data-titulo="CodAsist">
+                        @item.AsistenciaCod
+                    </td>
+                    <td data-titulo="Departamento">
+                        @item.AreaName
+                    </td>
+                    <td data-titulo="Notificar">
+                        @if (item.Notificar)
+                        {
+                            <Label>Si</Label>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-primary" onclick="Aceptar(@item.NKey, '@item.Sucursal')" data-bs-toggle="modal" data-bs-target="#Notificar">
+                                Notificar
+                            </button>
+                        }
+                    </td>
+                    <td data-titulo="Estado">
+                        @if (item.Activo)
+                        {
+                            <Label>Activo</Label>
+                        }
+                        else
+                        {
+                            <label>Inactivo</label>
+                        }
+                    </td>
+                    <td data-titulo="Acciones">
+                        @if (Permiso == "3" || Permiso == "4" || Permiso == "5" || Permiso == "6")
+                        {
+                            <a href="~/Personal/Edit/@item.NKey" class="btn btn-info"><i class="fa fa-pencil me-2" aria-hidden="true"></i>Editar</a>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+
+
+@section scripts {
+
+    <script>
+    </script>
+}

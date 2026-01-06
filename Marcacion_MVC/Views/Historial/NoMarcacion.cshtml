@@ -1,0 +1,197 @@
+﻿
+@model List<Marcacion_MVC.Models.Historico.MarcacionFallada>
+@{
+    string Permiso = ViewBag.Permiso;
+    ViewBag.Title = "Marcacion no realizada";
+}
+<div class="card">
+    <div class="card-header">
+        <form action="~/Historial/NoMarcacion" method="post">
+            <div class="container">
+                <h3>Marcacion no realizada</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Suc/dep</th>
+                            <th>Fecha Inicio</th>
+                            <th>Fecha Final</th>
+                            <th>Cod Empleado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-titulo="Suc/Dep" style="padding: 0 10px 0 0px; width: 250px !important;">
+                                <select class="form-select selectSearch" name="Sucursal">
+                                    @if (Permiso == "3" || Permiso == "4" || Permiso == "5" || Permiso == "6")
+                                    {
+                                        <option value="ALL">ALL</option>
+                                    }
+                                    @if (ViewBag.SucDep != null)
+                                    {
+                                        foreach (var item in ViewBag.SucDep)
+                                        {
+                                            if (ViewBag.Sucursal == item)
+                                            {
+                                                <option value="@item" selected>@item</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item">@item</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </td>
+                            <td data-titulo="FechaIni" style="padding: 0 10px 0 0px"><input type="date" class="form-control" name="fechaIni" value="@ViewBag.fechaIni" /></td>
+                            <td data-titulo="FechaFin" style="padding: 0 10px 0 0px"><input type="date" class="form-control" name="fechaFin" value="@ViewBag.fechaFin" /></td>
+                            <td data-titulo="Empleado" style="padding: 0 10px 0 0px"><input type="text" class="form-control" name="CodAsist" value="@ViewBag.CodAsist" /></td>
+                            <td style="padding: 0 10px 0 0px">
+                                <button class="btn btn-info">Buscar</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </form>
+
+    </div>
+    <div class="card-body">
+        <h4>Detalle de marcación</h4>
+        <table class="table table-hover table-responsive-sm" id="tbMarcacion">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Suc/Dep</th>
+                    <th>Nombre Empleado</th> 
+                    <th>Fecha</th>
+                    <th>Inicio jornada</th> 
+                    <th>Fin jornada</th>
+                    <th style="width:400px">Comentario</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td data-titulo="ID">@item.nkey</td>
+                            <td data-titulo="Suc/Dep">@item.Sucursal</td>
+                            <td data-titulo="Empleado">@item.Nombre</td> 
+                            <td data-titulo="Fecha">@item.Fecha.ToShortDateString()</td>
+                            <td data-titulo="Inicio">
+                                @item.HoraInicial.ToString(@"hh\:mm\:ss")
+                            </td>
+                            <td data-titulo="RecesoIni">
+                                @item.HoraFinal.ToString(@"hh\:mm\:ss")
+                            </td>
+                            <td data-titulo="Comentario">@item.Comentario</td>
+                            <td>
+                                <button type="button" class="btn btn-info" onclick="JustificarFun(@item.nkey,'@item.Nombre','@item.Fecha.ToShortDateString()')" data-bs-toggle="modal" data-bs-target="#Justificar">
+                                    Justificar
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer">
+        
+    </div>
+</div>
+
+
+<div class="modal fade" id="Justificar" tabindex="-1" aria-labelledby="Justificar" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="~/Historial/ComentarioFallado" method="post">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">Justificacion de marcacion</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <input type="hidden" name="nkey" id="nkey" value="" />
+                            <input type="hidden" name="Sucursal" id="Sucursal" value="@ViewBag.Sucursal" />
+                            <label>
+                                Fecha:
+                            </label>
+                            <label id="fecha"></label>
+                            <input type="text" hidden name="Fecha" id="Fecha" value="" />
+                        </div>
+                        <div class="col-12">
+                            <label>
+                                Nombre:
+                            </label>
+                            <label id="Nombre"></label>
+                        </div>
+                        <div class="col-12">
+                            <label>
+                                Comentario:
+                            </label>
+                            <textarea class="form-control" name="Comentario" value=""></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+ 
+@section scripts { 
+    <script>
+
+
+        $(document).ready(function () {
+            $('#tbMarcacion').DataTable({
+                dom: 'lBfrtip',
+                buttons: [
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="fa fa-file-excel"></i> Excel'
+                    }
+                ]
+            });
+        });
+        function JustificarFun(id,nombre, fecha) {
+            $("#nkey").val(id);
+            $("#Nombre").html(nombre);
+            $("#Fecha").html(fecha);
+            $("#Fecha").val(fecha);
+        }
+        function GuardarJusti() {
+            var datos = {
+                MovAsistencia: $("#idMov").val(),
+                FechaInicio: @ViewBag.fechaIni,
+                FechaFin: @ViewBag.FechaFin,
+                SucursalDepartamento: '@ViewBag.Sucursal',
+                cxs:""
+            };
+            // Realizar la solicitud AJAX
+            $.ajax({
+                type: "POST", // Método HTTP (puedes usar GET, POST, PUT, DELETE, etc.)
+                url: "@Url.Action("Comentario", "Historial")", // URL del controlador y método
+                contentType: "application/json; charset=utf-8", // Tipo de contenido que estás enviando
+                data: JSON.stringify(datos), // Convertir datos a formato JSON
+                dataType: "json", // Tipo de datos que esperas recibir del servidor
+                success: function (response) {
+                    // Manejar la respuesta del servidor aquí
+                    console.log(response);
+                },
+                error: function (xhr, status, error) {
+                    // Manejar errores aquí
+                    Swal.fire('ERROR', error, 'error')
+                }
+            });
+        }
+    </script>
+}

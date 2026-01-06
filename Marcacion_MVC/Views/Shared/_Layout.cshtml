@@ -1,0 +1,410 @@
+﻿<!DOCTYPE html>
+
+@using Marcacion_MVC.Models.Login;
+@{ 
+    Marcacion_MVC.Models.ContextBD.QuerryBD db = new Marcacion_MVC.Models.ContextBD.QuerryBD();
+    Sessiones _sessiones = new Sessiones();
+    string Usuario = _sessiones.getSession("Usuario");
+    string Permiso = _sessiones.getSession("Permiso");
+    string Suc = _sessiones.getSession("Suc");
+    var listNoti = db.ListaAlertas();
+}
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <link href="~/Content/pngwing.png" rel="shortcut icon" type="image/x-icon" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Marcación CVP</title>
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <link href="~/Content/css_select2.min.css" rel="stylesheet" />
+    <link href="~/Content/fontawesome.css" rel="stylesheet" />
+    <link href="~/Content/CheckCss.css" rel="stylesheet" />
+    <link href="~/Content/mdb.min.css" rel="stylesheet" />
+    <link href="~/Content/all.css" rel="stylesheet" />
+</head>
+<body>
+    <header>
+        <!-- Sidebar -->
+        <nav id="sidebarMenu"
+             class="collapse d-lg-block sidebar collapse bg-white">
+            <div class="position-sticky">
+                <div class="list-group list-group-flush mx-3 mt-4">
+                    <a href="~/Home"
+                       class="list-group-item list-group-item-action py-2 ripple @(ViewContext.RouteData.Values["controller"].ToString() == "Home" && ViewContext.RouteData.Values["Action"].ToString() == "Index" ? "active" : "")"
+                       aria-current="true">
+                        <i class="fas fa-tachometer-alt fa-fw me-3"></i><span>Asistencia</span>
+                    </a>
+                    @if (Permiso.Length > 0)
+                    {
+                        if ((Permiso == "2" || Permiso == "3" || Permiso == "4" || Permiso == "5") || (Suc != "0" && Permiso == "1"))
+                        {
+                            <a href="~/Horarios"
+                               class="list-group-item list-group-item-action py-2 ripple  @(ViewContext.RouteData.Values["controller"].ToString() == "Horarios" && ViewContext.RouteData.Values["Action"].ToString() == "Index" ? "active" : "")">
+                                <i class="fa-solid fa-clock fa-fw me-3"></i><span>Horarios</span>
+                            </a>
+                            <a href="~/Horarios/Asignar"
+                               class="list-group-item list-group-item-action py-2 ripple @(ViewContext.RouteData.Values["Action"].ToString() == "Asignar" ? "active" : "")">
+                                <i class="fas fa-chart-area fa-fw me-3"></i><span>Asignar horario</span>
+                            </a>
+
+                        }
+                        if ((Permiso == "25" || Permiso == "2" || Permiso == "3" || Permiso == "4" || Permiso == "5" || Permiso == "6") || (Suc != "0" && Permiso == "1"))
+                        {
+                        <a href="~/Personal" class="list-group-item list-group-item-action py-2 ripple @(ViewContext.RouteData.Values["controller"].ToString() == "Personal" ? "active" : "")">
+                            <i class="fas fa-users fa-fw me-3"></i>
+                            <span>Personal</span>
+                        </a>
+                        }
+                        if (Permiso == "3" || Permiso == "4" || Permiso == "5" || Permiso == "6")
+                        {
+                            <a href="~/Areas" class="list-group-item list-group-item-action py-2 ripple @(ViewContext.RouteData.Values["controller"].ToString() == "Areas" ? "active" : "")">
+                                <i class="fa fa-briefcase fa-fw me-3" aria-hidden="true"></i>
+                                <span>Areas</span>
+                            </a>
+                        }
+                        if (Permiso == "25" || Permiso == "2" || Permiso == "3" || Permiso == "4" || Permiso == "5" || Permiso == "6")
+                        {
+                            <a href="~/Sucursales"
+                               class="list-group-item list-group-item-action py-2 ripple @(ViewContext.RouteData.Values["controller"].ToString() == "Sucursales" ? "active" : "")">
+                                <i class="fa-solid fa-store fa-fw me-3"></i><span>Sucursal</span>
+                            </a>
+                        }
+                        <a class="list-group-item list-group-item-action py-2 ripple" aria-current="true"
+                           data-mdb-toggle="collapse"
+                           href="#collapseExample1"
+                           aria-expanded="true"
+                           aria-controls="collapseExample1">
+                            <i class="fas fa-chart-line fa-fw me-3"></i><span>Historial</span>
+                        </a>
+                        <ul id="collapseExample1" class="collapse @ViewBag.Mostrar active list-group list-group-flush">
+                            @if (Permiso != "0")
+                            {
+                                <li class="list-group-item py-1 @ViewBag.activoDiario">
+                                    <a href="~/Historial" class="text-reset"><i class="fas fa-calendar-times fa-fw me-3" aria-hidden="true"></i>Marcaciones</a>
+                                </li>
+                                <li class="list-group-item py-1 @ViewBag.NoLaboradas">
+                                    <a href="~/Historial/NoMarcacion" class="text-reset"><i class="fa-solid fa-user-clock fa-fw me-3"></i><span>Marcacion Faltante</span></a>
+                                </li> 
+                            }
+                            @if (Permiso == "25"  || Permiso == "3" || Permiso == "4" || Permiso == "5" || Permiso == "6")
+                            {
+                                <li class="list-group-item py-1 @ViewBag.LLegadaTarde">
+                                    <a href="~/Historial/LlegadaTarde" class="text-reset"><i class="fas fa-clock fa-fw me-3" aria-hidden="true"></i>LLegadas tardias</a>
+                                </li>
+                                <li class="list-group-item py-1 @ViewBag.Laboradas">
+                                    <a href="~/Historial/HorasLaboradas" class="text-reset"><i class="fa-solid fa-person-digging fa-fw me-3"></i><span>Horas Laboradas</span></a>
+                                </li>
+                            }
+                            @if (Permiso == "6" || Permiso == "4" || Permiso == "5")
+                            {
+                                <li class="list-group-item py-1 @ViewBag.Nocturnas">
+                                    <a href="~/Historial/HorasNocturnas" class="text-reset"><i class="fas fa-moon fa-fw me-3"></i><span>Horas nocturnas</span></a>
+                                </li>
+
+                                <li class="list-group-item py-1 @ViewBag.HorasExtras">
+                                    <a href="~/Historial/HorasExtras" class="text-reset"><i class="fa-solid fa-dna fa-fw me-3"></i><span>Horas Extras</span></a>
+                                </li>
+
+                                <li class="list-group-item py-1 @ViewBag.Asuetos">
+                                    <a href="~/Historial/MarcacionAsueto" class="text-reset"><i class="fa-solid fa-person-digging fa-fw me-3"></i><span>Asuetos</span></a>
+                                </li>
+
+                            }
+                        </ul>
+                        if (Permiso == "3" || Permiso == "4" || Permiso == "5")
+                        {
+                            <a href="~/Notificaciones"
+                               class="list-group-item list-group-item-action py-2 ripple  @(ViewContext.RouteData.Values["controller"].ToString() == "Notificaciones" && ViewContext.RouteData.Values["Action"].ToString() == "Index" ? "active" : "")">
+                                <i class="fas fa-comment-sms fa-fw me-3" aria-hidden="true"></i><span>Notificaciones</span>
+                            </a>
+                        }
+                    }
+                </div>
+            </div>
+        </nav>
+        <!-- Sidebar -->
+        <!-- Navbar -->
+        <nav id="main-navbar"
+             class="navbar navbar-expand-lg navbar-light bg-white fixed-top">
+            <!-- Container wrapper -->
+            <div class="container-fluid">
+                <!-- Toggle button -->
+                <button class="navbar-toggler"
+                        type="button"
+                        data-mdb-toggle="collapse"
+                        data-mdb-target="#sidebarMenu"
+                        aria-controls="sidebarMenu"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <!-- Brand -->
+                <a class="navbar-brand" href="#">
+                    <img src="~/Content/img/IcoCVP.png"
+                         height="25"
+                         alt="CVP"
+                         loading="lazy" />
+                </a>
+                @{
+                    int cantNoti = 0;
+                    if (listNoti != null)
+                    {
+                        cantNoti = listNoti.Count();
+                    }
+                }
+
+
+                <!-- Right links -->
+                <ul class="navbar-nav ms-auto d-flex flex-row">
+                    <!-- Notification dropdown -->
+                    @if (Usuario != "")
+                    {
+                        if (Permiso == "3" || Permiso == "4" || Permiso == "5")
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link me-3 me-lg-0 dropdown-toggle hidden-arrow"
+                                   href="#"
+                                   id="navbarDropdownMenuLink"
+                                   role="button"
+                                   data-mdb-toggle="dropdown"
+                                   aria-expanded="false">
+                                    <i class="fas fa-bell"></i>
+                                    @if (cantNoti > 0)
+                                    {
+                                        if (listNoti[0].CantNoti > cantNoti)
+                                        {
+                                            <span class="badge rounded-pill badge-notification bg-danger"><i class="fa fa-plus"></i>@cantNoti</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge rounded-pill badge-notification bg-danger">@cantNoti</span>
+                                        }
+                                    }
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdownMenuLink" style="overflow-y:scroll; height:500px">
+                                    @if (listNoti != null)
+                                    {
+                                        foreach (var item in listNoti)
+                                        {
+                                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="Notificacion(@item.ID)">@item.Mensaje</a></li>
+                                        }
+                                    }
+                                </ul>
+                            </li>
+                        }
+                        <!-- Avatar -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle hidden-arrow d-flex align-items-center me-3"
+                               href="#"
+                               id="navbarDropdownMenuLink"
+                               role="button"
+                               data-mdb-toggle="dropdown"
+                               aria-expanded="false">
+                                @Usuario<i class="fa-solid fa-arrow-down  me-3"></i>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end"
+                                aria-labelledby="navbarDropdownMenuLink">
+                                <li><a class="dropdown-item" href="~/login/Logout">Cerrar session</a></li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item me-3 me-lg-0">
+                            <a role="button" href="#" data-bs-toggle="modal" data-bs-target="#Login">
+                                Iniciar sesion
+                            </a>
+                        </li>
+
+                    }
+                </ul>
+            </div>
+            <!-- Container wrapper -->
+        </nav>
+        <!-- Navbar -->
+    </header>
+    <main style="margin-top: 58px">
+        <div class="container-fluid pt-4">
+            @RenderBody()
+        </div>
+    </main>
+
+    <div class="modal fade" id="Login" tabindex="-1" aria-labelledby="Login" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <div class="wrapper">
+                        <div class="logo">
+                            <img src="~/Content/img/IcoCVP.png" alt="">
+                        </div>
+                        <div class="text-center mt-4 name">
+                            Marcación FLB
+                        </div>
+                        <form class="p-3 mt-3" method="post" action="~/Login">
+                            <div class="form-field d-flex align-items-center">
+                                <span class="far fa-user"></span>
+                                <input type="text" name="userName" autocomplete="off" required placeholder="Username">
+                            </div>
+                            <div class="form-field d-flex align-items-center">
+                                <span class="fas fa-key"></span>
+                                <input type="password" name="password" autocomplete="off" required placeholder="Password">
+                            </div>
+                            <button type="submit" class="btn mt-3">Login</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content" id="content">
+
+            </div>
+        </div>
+    </div>
+
+    <script src="~/Scripts/sweetalert2.min.js"></script>
+    <script src="~/Scripts/mdb.min.js"></script>
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+    <script src="~/Content/dataTables.buttons.min.js"></script>
+    <!-- Agrega los enlaces a los archivos de Select2 -->
+    <script src="~/Scripts/js_select2.min.js"></script>
+    <script src="~/Content/jszip.min.js"></script>
+    <script src="~/Content/buttons.html5.min.js"></script>
+
+    <script>
+        $(function() {
+            var message = '@ViewBag.Mensaje';
+            if (message != '') {
+                if (message.includes("Error-"))
+                    Swal.fire('ERROR', message, 'error')
+                else if (message.includes("RECHAZADO") || message.includes("ERROR"))
+                    Swal.fire('RECHAZADO', message, 'warning')
+                else if (message.includes("Adv-"))
+                    Swal.fire('ADVERTENCIA', message, 'warning')
+                else
+                    Swal.fire('COMPLETADO', message, 'success')
+            }
+        });
+        $(document).ready(function () {
+            $('.selectSearch').select2();
+        });
+        function Notificacion(id)
+        {
+            $("#content").html("")
+             $.ajax({
+                 type: "POST",
+                 url: "@Url.Content($"~/Home/DetailsNoti/")" + id, // Reemplaza "/Tabla/GuardarDatos" con la URL correcta de tu controlador
+                 contentType: "application/json; charset=utf-8",
+                 dataType: "json",
+                 success: function (response) {
+                     var hsmlt = `<div class="modal-content" id="content">
+                         <div class="modal-header" id="header">
+                              <h1 class="modal-title fs-5" id="exampleModalLabel">Notificacion</h1>
+                              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                          </div>
+                          <div class="modal-body" id="body">
+                             <div class="row">
+                                <div class="col-12">
+                                    <center>
+                                        <label>
+                                            Fecha: ${response.fechaMarcacion}
+                                        <label>
+                                    </center>
+                                </div>
+                                <div class="col-12">
+                                    <center>
+                                        <label>
+                                           <b>${response.Nombre }</b>
+                                        </label>
+                                    </center>
+                                </div>
+                                <hr>
+                                <div class="col-12">
+                                    <center><label>
+                                        <h5>Marcacion realizada</h5>
+                                    </label></center>
+                                </div>
+                                <div class="col-6">
+                                    <label title="${response.HoraIniDef}"><b>Hora Inicio:</b> ${response.HoraInicio} </label>
+                                </div>
+                                <div class="col-6">
+                                    <label title="${response.HoraFinDef}"><b>Hora Final:</b> ${response.HoraFinal} </label>
+                                </div>
+                                <div class="col-6">
+                                    <label><b>Inicio Receso:</b> ${response.HoraIniComida} </label>
+                                </div>
+                                <div class="col-6">
+                                    <label><b>Fin Receso: </b>${response.HoraFinComida} </label>
+                                </div>
+                                <hr>
+                                <div class="col-12">
+                                    <label><b>Observacion: </b>${response.Mensaje} </label>
+                                </div>
+                             </div>
+                          </div>
+                          <div class="modal-footer">
+                              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                              <a type="button" class="btn btn-primary" href="/Home/Revisado/${response.ID}" >Revisado</a>
+                          </div>
+                        </div>`
+
+                     $("#content").html(hsmlt)
+                 },
+                 error: function (error) {
+                     // Maneja errores si los hay
+                     alert(error);
+                 }
+             });
+        }
+        function MarcarRevisado(id)
+        {
+             $.ajax({
+                type: "GET", // Método HTTP (puedes usar GET, POST, PUT, DELETE, etc.)
+                url: "@Url.Content($"~/Home/Revisado/")" + id, // URL del controlador y método
+                contentType: "application/json; charset=utf-8", // Tipo de contenido que estás enviando
+                dataType: "json", // Tipo de datos que esperas recibir del servidor
+                 success: function (response) {
+                     if (response.includes("Error-"))
+                         Swal.fire('ERROR', response, 'warning')
+                     else
+                         Swal.fire('COMPLETADO', response, 'success')
+                },
+                error: function (xhr, status, error) {
+                    Swal.fire('ERROR', xhr.responseText, 'warning')
+                }
+            });
+        }
+        function CargnadoMaster() {
+            Swal.fire({
+                title: "Guardando datos!",
+                text: "Por favor espere",
+                imageUrl: "@Url.Content($"~/Content/img/cargar.gif")",
+                imageWidth: 400,
+                imageHeight: 200,
+                imageAlt: "Cargando",
+                showConfirmButton: false
+            });
+        }
+        function CargnadoEnviado() {
+            Swal.fire({
+                title: "Enviando horarios!",
+                text: "Por favor espere",
+                imageUrl: "@Url.Content($"~/Content/img/cargar.gif")",
+                imageWidth: 400,
+                imageHeight: 200,
+                imageAlt: "Cargando",
+                showConfirmButton: false
+            });
+        }
+    </script>
+</body>
+</html>

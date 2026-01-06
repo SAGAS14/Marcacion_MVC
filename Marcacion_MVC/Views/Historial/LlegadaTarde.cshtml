@@ -1,0 +1,116 @@
+﻿@model List<Marcacion_MVC.Models.Historico.LlegadasTarde>
+@{
+    string Permiso = ViewBag.Permiso;
+    ViewBag.Title = "Llegadas tarde";
+}
+
+<div class="card">
+    <div class="card-header">
+        <form action="~/Historial/LlegadaTarde" method="post">
+            <div class="container">
+                <h3>Busqueda de llegadas tardías</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Suc/dep</th>
+                            <th>Fecha Inicio</th>
+                            <th>Fecha Final</th>
+                            <th>Cod Empleado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-titulo="Suc/Dep" style="padding: 0 10px 0 0px">
+                                <select class="form-select" name="Sucursal">
+                                    @if (Permiso == "3" || Permiso == "4" || Permiso == "5" || Permiso == "6")
+                                    {
+                                        <option value="ALL">ALL</option>
+                                    }
+                                    @if (ViewBag.SucDep != null)
+                                    {
+                                        foreach (var item in ViewBag.SucDep)
+                                        {
+                                            if (ViewBag.Sucursal == item)
+                                            {
+                                                <option value="@item" selected>@item</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item">@item</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </td>
+                            <td data-titulo="FechaIni" style="padding: 0 10px 0 0px"><input type="date" class="form-control" name="fechaIni" value="@ViewBag.fechaIni" /></td>
+                            <td data-titulo="FechaFin" style="padding: 0 10px 0 0px"><input type="date" class="form-control" name="fechaFin" value="@ViewBag.fechaFin" /></td>
+                            <td data-titulo="Empleado" style="padding: 0 10px 0 0px"><input type="text" class="form-control" name="CodAsist" value="@ViewBag.CodAsist" /></td>
+                            <td style="padding: 0 10px 0 0px">
+                                <button class="btn btn-info">Buscar</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </form>
+
+    </div>
+    <div class="card-body">
+        <h4>Detalle de llegadas tardias</h4>
+        <table class="table table-hover" id="tbMarcacion">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Suc/Dep</th>
+                    <th>Nombre Empleado</th>
+                    <th>Fecha</th>
+                    <th>Inicio jornada Def</th>
+                    <th>Hora Marcacion</th>
+                    <th>Horas Tarde</th>
+                    <th style="width:50px">Comentario</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.MovAsist</td>
+                            <td>@item.SucursalDepartamento</td>
+                            <td>@item.Nombre @item.Apellido</td>
+                            <td>@item.FechaMarcacion.ToShortDateString()</td>
+                            <td>@item.HoraIniDef.ToString(@"hh\:mm\:ss")</td>
+                            <td>@item.HoraInicio.ToString(@"hh\:mm\:ss")</td>
+                            <td>@item.TiempoTarde.ToString(@"hh\:mm\:ss")</td>
+                            <td>@item.Comentario</td>
+                        </tr>
+                    }
+                }
+
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer">
+         @if (Model!=null)
+         {
+             <form action="~/Historial/GenerarInforme" method="post">
+                 <input type="text" style="display:none" name="Sucursal" value="@ViewBag.Sucursal" />
+                 <input type="text" style="display:none" name="FechaIni" value="@ViewBag.fechaIni" />
+                 <input type="text" style="display:none" name="FechaFin" value="@ViewBag.fechaFin" />
+                 <input type="text" style="display:none" name="CodAsist" value="@ViewBag.CodAsist" />
+                 <input type="text" style="display:none" name="tipo" value="2" />
+                 <button class="btn btn-success">Descargar <i class="fa-solid fa-file-excel"></i></button>
+             </form>
+         }
+    </div>
+</div>
+
+@section scripts{
+    <script>
+        $(document).ready(function () {
+            $('#tbMarcacion').DataTable();
+        });
+    </script>
+}

@@ -1,0 +1,285 @@
+﻿@model List<Marcacion_MVC.Models.Notificaciones.Contactos>
+@{ 
+        ViewBag.Title = "Notificacion"; 
+}
+
+<div class="container-fluid">
+    <section class="body-chat">
+        <div class="seccion-titulo">
+            <h3>
+                <i class="fas fa-comments"></i>
+                Sistema de mensajeria
+            </h3>
+        </div>
+        <div class="seccion-usuarios">
+            <div class="seccion-buscar">
+                <div class="input-buscar">
+                    <input type="search" id="Busqueda" placeholder="Buscar usuario" onchange="Buscar()">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+            <div class="seccion-lista-usuarios">
+                <div class="accordion accordion-flush" id="accordionFlushExample">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="flush-headingOne">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
+                                Empleados
+                            </button>
+                        </h2>
+                        <div id="flush-collapseOne" class="accordion-collapse collapse" aria-labelledby="flush-headingOne" data-bs-parent="#accordionFlushExample">
+                            <div class="accordion-body">
+                                @foreach (var item in Model)
+                                {
+                                    <div class="usuario" onclick="VerMensaje('@item.ChatID')">
+                                        <div class="avatar">
+                                            <img src="~/Content/img/Avatar.png" alt="img">
+                                            <span class="estado-usuario enlinea"></span>
+                                        </div>
+                                        <div class="cuerpo">
+                                            <span>@item.Nombre-@item.SucDep</span>
+                                        </div>
+                                        <span class="notificacion">
+                                        </span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="flush-headingTwo">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo">
+                                Areas
+                            </button>
+                        </h2>
+                        <div id="flush-collapseTwo" class="accordion-collapse collapse" aria-labelledby="flush-headingTwo" data-bs-parent="#accordionFlushExample">
+                            <div class="accordion-body">
+                                @if (ViewBag.areas != null)
+                                {
+                                    foreach (var item in ViewBag.areas)
+                                    {
+                                        <div class="usuario" onclick="VerMensajeAreas('@item.SucDep')">
+                                            <div class="avatar">
+                                                <img src="~/Content/img/Avatar.png" alt="img">
+                                                <span class="estado-usuario enlinea"></span>
+                                            </div>
+                                            <div class="cuerpo">
+                                                <span>@item.SucDep</span>
+                                            </div>
+                                            <span class="notificacion">
+                                            </span>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="seccion-chat" id="Chat">
+        </div>
+    </section>
+</div>
+@section scripts
+{
+    <script>
+        function VerMensaje(nkey) {
+             var datos = {
+                 id:nkey
+             };
+             // Realizar la solicitud AJAX
+             $.ajax({
+                 type: "POST", // Método HTTP (puedes usar GET, POST, PUT, DELETE, etc.)
+                 url: "@Url.Action("GetMensajes", "Notificaciones")", // URL del controlador y método
+                 contentType: "application/json; charset=utf-8", // Tipo de contenido que estás enviando
+                 data: JSON.stringify(datos), // Convertir datos a formato JSON
+                 dataType: "json", // Tipo de datos que esperas recibir del servidor
+                 success: function (response) {
+                     $("#Chat").html('');
+                    var html = `<div class="usuario-seleccionado">
+                    <div class="avatar">
+                        <img src="/Content/img/Avatar.png" alt="img">
+                    </div>
+                    <div class="cuerpo">
+                        <span>${response[0].nombre}</span>
+                    </div>
+                    </div>
+                  <div class="panel-chat" id="ChatPanel" style="width:100%"> `
+                     $.each(response, function (index, value) {
+                         if (value.Mensaje!="") {
+
+                         html += `<div class="mensaje">
+                          <div class="cuerpo">
+                            <div class="texto">
+                                  ${value.Mensaje}
+                                  <span class="tiempo">
+                                      <i class="far fa-clock"></i>
+                                      ${value.fecha}
+                                  </span>
+                              </div>
+                            </div>
+                         </div>`
+                         }
+                         });
+                  html +=  ` </div>
+                  <div class="panel-escritura">
+                      <form class="textarea" action="#">
+                          <input class="form-control" placeholder="Escribir  mensaje" multiple onkeypress="handle(event,'${nkey}',0)" id="Mensaje">
+                          <button type="button" id="Enviar" onclick="SendMensaje('${nkey}')" class="enviar">
+                              <i class="fas fa-paper-plane"></i>
+                          </button>
+                      </form>
+                  </div>`
+                     $("#Chat").html(html);
+                  //Para hacer que el scroll llegue al ultimo mensaje
+                     var objDiv = document.getElementById("ChatPanel");
+                     objDiv.scrollTop = objDiv.scrollHeight;
+                 },
+                 error: function (xhr, status, error) {
+                     // Manejar errores aquí
+                     console.error(xhr.responseText);
+                 }
+             });
+        }
+
+
+        function VerMensajeAreas(nkey) {
+             var datos = {
+                 id:nkey
+             };
+             // Realizar la solicitud AJAX
+             $.ajax({
+                 type: "POST", // Método HTTP (puedes usar GET, POST, PUT, DELETE, etc.)
+                 url: "@Url.Action("GetMensajesAreas", "Notificaciones")", // URL del controlador y método
+                 contentType: "application/json; charset=utf-8", // Tipo de contenido que estás enviando
+                 data: JSON.stringify(datos), // Convertir datos a formato JSON
+                 dataType: "json", // Tipo de datos que esperas recibir del servidor
+                 success: function (response) {
+                     var listEmpl = response.ListEmpl;
+                     var listSMS = response.ListSMS;
+                         $("#Chat").html('');
+                        var html = `<div class="usuario-seleccionado">
+                        <div class="avatar">
+                            <img src="/Content/img/Avatar.png" alt="img">
+                        </div>
+                        <div class="cuerpo">
+                            <span>${listEmpl[0].AreaNombre}</span>
+                        </div>
+                        </div>
+                      <div class="panel-chat" id="ChatPanel" style="width: 60%;">  `
+                     $.each(listSMS, function (index, value) {
+                             html += `<div class="mensaje">
+                              <div class="cuerpo">
+                                <div class="texto">
+                                      ${value.Mensaje}
+                                      <span class="tiempo">
+                                          <i class="far fa-clock"></i>
+                                          ${value.fecha}
+                                      </span>
+                                  </div>
+                              </div>
+                          </div>`});
+                     html +=`
+                     </div>
+                     <div class="panel-chat" id="ChatPanel" style="width: 35%;">
+                        <div class="list-group">`
+                     $.each(listEmpl, function (index, value) {
+                         if (value.Notificar==="True")
+                             html += `<a href="#" class="list-group-item list-group-item-action list-group-item-success">${value.NombreEmpleado}</a>`
+                         else
+                             html += `<a href="#" class="list-group-item list-group-item-action list-group-item-light">${value.NombreEmpleado}</a>`
+                     });
+                     html +=` </div>
+                    </div>
+                      <div class="panel-escritura">
+                          <form class="textarea" action="#">
+                              <input class="form-control" placeholder="Escribir  mensaje" multiple onkeypress="handle(event,'${nkey}',1)" id="Mensaje">
+                              <button type="button" id="Enviar" onclick="SendMensajeArea('${nkey}')" class="enviar">
+                                  <i class="fas fa-paper-plane"></i>
+                              </button>
+                          </form>
+                      </div>`
+                         $("#Chat").html(html);
+                      //Para hacer que el scroll llegue al ultimo mensaje
+                         var objDiv = document.getElementById("ChatPanel");
+                         objDiv.scrollTop = objDiv.scrollHeight;
+                 },
+                 error: function (xhr, status, error) {
+                     // Manejar errores aquí
+                     console.error(xhr.responseText);
+                 }
+             });
+        }
+
+        function handle(e,id,tipo)
+        {
+            if (e.keyCode === 13) {
+                e.preventDefault(); // Ensure it is only this code that runs
+                if (tipo===0)
+                    SendMensaje(id);
+                else if (tipo === 1)
+                    SendMensajeArea(id);
+                //alert("Enter was pressed was presses");
+            }
+        }
+
+        function SendMensaje(ChatId) {
+            var Mensaje = $("#Mensaje").val();
+            var datos = {
+                Mensaje: Mensaje,
+                ChatID: ChatId
+            };  
+
+            $.ajax({
+            type: "POST", // Método HTTP (puedes usar GET, POST, PUT, DELETE, etc.)
+            url: "@Url.Action("sendMensaje", "Notificaciones")", // URL del controlador y método
+            contentType: "application/json; charset=utf-8", // Tipo de contenido que estás enviando
+            data: JSON.stringify(datos), // Convertir datos a formato JSON
+            dataType: "json", // Tipo de datos que esperas recibir del servidor
+                success: function (response) {
+                },
+                error: function (xhr, status, error) {
+                    // Manejar errores aquí
+                    console.error(xhr.responseText);
+                }
+            });
+            VerMensaje(ChatId)
+        }
+        function SendMensajeArea(area) {
+            var Mensaje = $("#Mensaje").val();
+            var datos = {
+                Mensaje: Mensaje,
+                Area: area
+            };
+            $.ajax({
+            type: "POST", // Método HTTP (puedes usar GET, POST, PUT, DELETE, etc.)
+            url: "@Url.Action("SendMensajeArea", "Notificaciones")", // URL del controlador y método
+            contentType: "application/json; charset=utf-8", // Tipo de contenido que estás enviando
+            data: JSON.stringify(datos), // Convertir datos a formato JSON
+            dataType: "json", // Tipo de datos que esperas recibir del servidor
+                success: function (response) {
+                },
+                error: function (xhr, status, error) {
+                    // Manejar errores aquí
+                    console.error(xhr.responseText);
+                }
+            });
+            VerMensajeAreas(area)
+        }
+        const usuarios = document.getElementsByClassName("usuario");
+        function Buscar() {
+
+            const valorBusqueda = $("#Busqueda").val().toLowerCase();
+
+            for (let i = 0; i < usuarios.length; i++) {
+                const nombreUsuario = usuarios[i].getElementsByClassName("cuerpo")[0].getElementsByTagName("span")[0].textContent.toLowerCase();
+
+                if (nombreUsuario.includes(valorBusqueda)) {
+                    usuarios[i].style.display = "flex";
+                } else {
+                    usuarios[i].style.display = "none";
+                }
+            }
+        }
+    </script>
+}

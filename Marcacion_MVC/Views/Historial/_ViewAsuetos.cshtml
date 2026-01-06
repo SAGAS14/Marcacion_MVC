@@ -1,0 +1,93 @@
+﻿@using Marcacion_MVC.Models.Historico
+@model List<Model_RptAsueto>
+@{
+    var agrupado = Model
+        .GroupBy(x => new { x.Sucursal, x.AsistCode, x.Nombre,x.ID_VRH })
+        .ToList();
+}
+<div>
+    <form action="~/Historial/Exportar"  onsubmit="Desabilitar()" method="post">
+        <input type="hidden" value="@ViewBag.Sucursales" name="Sucursales" />
+        <input type="hidden" value="@ViewBag.Year" name="Year" />
+        <input type="hidden" value="@ViewBag.Month" name="Month" />
+        <input type="hidden" value="@ViewBag.dias" name="dias" />
+        <button class="btn btn-info" id="btnDescargar" >Descargar <i class="fa fa-file-excel"></i></button>
+    </form>
+</div>
+<ul class="nav nav-tabs" id="myTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="Detallado-tab" data-bs-toggle="tab" data-bs-target="#Detallado" type="button" role="tab" aria-controls="Detallado" aria-selected="true">Detallado</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Consolidado</button>
+    </li>
+</ul>
+<div class="tab-content" id="myTabContent">
+    <div class="tab-pane fade show active" id="Detallado" role="tabpanel" aria-labelledby="Detallado-tab">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Sucursal</th>
+                    <th>Fecha</th>
+                    <th>CodRecursos</th>
+                    <th>CodEmplea</th>
+                    <th>Nombre</th>
+                    <th>CantHoras</th>
+                    <th>TiempoDesc</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+                {
+                    foreach (var item in Model.OrderBy(x=>x.Sucursal).ThenBy(x=>x.AsistCode))
+                    {
+                        <tr>
+                            <td>@item.Sucursal</td>
+                            <td>@item.Fecha</td>
+                            <td>@item.ID_VRH</td>
+                            <td>@item.AsistCode</td>
+                            <td>@item.Nombre</td>
+                            <td>@item.CantHoras</td>
+                            <td>@item.HorasComida</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+
+    </div>
+    <div class="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Sucursal</th>
+                    <th>CodRecursos</th>
+                    <th>CodEmplea</th>
+                    <th>Nombre</th>
+                    <th>CantDias</th>
+                    <th>CantHoras</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+                {
+                    foreach (var grupo in agrupado.OrderBy(x => x.Key.Sucursal).ThenBy(x => x.Key.AsistCode))
+                    {
+                        var totalDias = grupo.Select(g => g.Fecha).Distinct().Count();
+                        var totalHoras = grupo.Sum(g => g.CantHoras);
+
+                        <tr>
+                            <td>@grupo.Key.Sucursal</td>
+                            <td>@grupo.Key.ID_VRH</td>
+                            <td>@grupo.Key.AsistCode</td>
+                            <td>@grupo.Key.Nombre</td>
+                            <td>@totalDias</td>
+                            <td>@totalHoras</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+ 

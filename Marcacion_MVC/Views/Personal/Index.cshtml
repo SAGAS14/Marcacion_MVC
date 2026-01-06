@@ -1,0 +1,151 @@
+﻿@model Marcacion_MVC.Models.Personal.Listados
+
+@using Marcacion_MVC.Models.Login;
+@{
+    Sessiones _sessiones = new Sessiones(); 
+    string Permiso = _sessiones.getSession("Permiso");
+    ViewBag.Title = "Personal";
+}
+<div class="card">
+    <div class="card-header">
+        <form action="~/Personal" method="post">
+            <label class="form-label">
+                Sucursal
+            </label>
+            @if (Model.Sucursales != null)
+            {
+                string selectedOption = ViewBag.Sucursal;
+                @Html.DropDownListFor(model => model.Sucursales, Model.Sucursales.Select(x => new SelectListItem { Text = x == "0" ? "OFICINA" : x, Value = x.ToString() }), new { @class = "form-select selectSearch", @style = "max-width:100% !important" })
+            }
+            <button class="btn btn-secondary">Mostrar</button>
+        </form>
+    </div>
+    <div class="card-body">
+        @if (Permiso == "3" || Permiso == "4" || Permiso == "5" || Permiso == "6")
+        { 
+            <a class="btn btn-info" href="~/Personal/create">Nuevo</a>
+        }
+        @if (Model != null)
+        {
+            if (ViewBag.Sucursal != "0")
+            {
+                @Html.Partial("VistaSucursal");
+            }
+            else
+            {
+                @Html.Partial("VistaOficina");
+            }
+        }
+    </div>
+    <div class="card-footer align-items-lg-end">
+
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="Notificar" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Solicitud para notificacion</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label">Paso 1: Escanea el codigo QR</label>
+                <img class="card-img-top" src="~/Content/img/Qr_Bot.jpg" width="300" height="400" />
+                <label class="form-label">Paso 2: Dale clic en el boton iniciar(start) en el chat de telegram</label>
+                <label class="form-label">Paso 3: Clic en <i class="fa-solid fa-bars"></i>menú y presionar código o enviar un mensaje con el texto <b>/codigo</b></label>
+                <!--<label class="form-label">Paso 4: Solicitar token<button class="btn btn-secondary" onclick="Solicitar()" type="button">Enviar</button></label>-->
+                <label class="form-label">Paso 4: Proporciona el codigo al encargado</label>
+                <form action="~/Personal/AgregarCodigo" method="post">
+                    <input type="hidden" name="nkey" id="nkey" value="" />
+                    <input type="hidden" name="Sucursal" id="Sucursal" value="" />
+                    <label class="form-label">Ingrese código</label>
+                    <input type="text" class="form-control" name="ChatID" value="" />
+                    <button class="btn btn-success" type="submit">Guardar</button>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+@section scripts {
+    <script>
+
+        $(document).ready(function () {
+            $('#TablePersonal').DataTable();
+        });
+        function Aceptar(nkey,sucursal)
+        {
+            $("#nkey").val(nkey);
+            $("#Sucursal").val(sucursal);
+        }
+        function Solicitar()
+        {
+             $.ajax({
+                type: "POST",
+                url:"@Url.Content("~/Personal/GetCode")",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    // Maneja la respuesta del servidor si es necesario
+                    if (response.includes("Error-"))
+                        Swal.fire('ERROR', response, 'warning')
+                    else if (response.includes("ERROR"))
+                        Swal.fire('RECHAZADO', response, 'error')
+                    else
+                        Swal.fire('COMPLETADO', response, 'success')
+                },
+                error: function (error) {
+                    // Maneja errores si los hay
+                    alert(error);
+                }
+            });
+        }
+        function GuardarPersonal() {
+            // Recorre cada fila de la tabla
+            var dataToSend = [];
+            var Sucursales = document.getElementById('Sucursal');
+            // Obtén el valor del input week
+            var Sucursal = $("#Sucursales").val();
+            $("#TablePersonal tbody tr").each(function () {
+                var rowData = {};
+                // Recopila los valores de ID, Nombre, Horario, Dia4Horas y DiaLibre
+                rowData["ID"] = $(this).find("td[data-titulo='ID']").text();
+                rowData["Nombre"] = $(this).find("input[name^='Nombre']").val();
+                rowData["Apellido"] = $(this).find("input[name^='Apellido']").val();
+                rowData["CodAsist"] = $(this).find("td[data-titulo='CodAsist']").text();
+                rowData["Depart"] = $(this).find("td[data-titulo='Suc/Dep']").text();
+                rowData["MedioDia"] = $(this).find("select[name^='MedioDia']").val();
+                rowData["DiaLibre"] = $(this).find("select[name^='DiaLibre']").val();
+                rowData["Sucursal"] = Sucursal;
+                dataToSend.push(rowData);
+            });
+            // Enviar los datos al controlador MVC mediante una solicitud AJAX
+            $.ajax({
+                type: "POST",
+                url: "@Url.Content("~/Personal/Guardar")", // Reemplaza "/Tabla/GuardarDatos" con la URL correcta de tu controlador
+                data: JSON.stringify(dataToSend),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    // Maneja la respuesta del servidor si es necesario
+                    if (response.includes("Error-"))
+                        Swal.fire('ERROR', response, 'warning')
+                    else if (response.includes("ERROR"))
+                        Swal.fire('RECHAZADO', response, 'error')
+                    else
+                        Swal.fire('COMPLETADO', response, 'success')
+                },
+                error: function (error) {
+                    // Maneja la respuesta del servidor si es necesario
+                    Swal.fire('ERROR', error, 'warning')
+
+                }
+            });
+        }
+    </script>
+}

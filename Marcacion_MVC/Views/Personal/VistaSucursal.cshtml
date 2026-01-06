@@ -1,0 +1,120 @@
+﻿@using Marcacion_MVC.Models.Login
+@{
+    Sessiones _sessiones = new Sessiones();
+    string Permiso = _sessiones.getSession("Permiso");
+}
+
+<table class="table table-bordered table-sm table-hover" id="TablePersonal">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Cargo</th>
+            <th>CodAsist</th>
+            <th>Suc/Dep</th>
+            <th>MedioDia</th>
+            <th>Dia Libre</th>
+            <th>Notificar</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.lstPersonas != null)
+        {
+            foreach (var item in Model.lstPersonas)
+            {
+                string Color = item.Activo == true ? "" : "#ff9e89";
+                <tr style="background-color: @Color">
+                    <td data-titulo="ID">@item.NKey</td>
+                    <td data-titulo="Nombre">
+                        @item.Nombre @item.Apellido
+                    </td>
+                    <td data-titulo="Cargo">@item.Cargo</td>
+                    <td data-titulo="CodAsist">@item.AsistenciaCod</td>
+                    <td data-titulo="Suc/Dep">@item.Sucursal</td>
+                    <td data-titulo="MedioDia">
+                        <select class="form-select-lg" name="MedioDia">
+                            <option value="">-Selecione dia-</option>
+                            @foreach (var itemDia in Model.LstDias)
+                            {
+                                if (item.MedioDiaDef == itemDia.No)
+                                {
+                                    <option value="@itemDia.No" selected>@itemDia.Dia</option>
+                                }
+                                else
+                                {
+                                    <option value="@itemDia.No">@itemDia.Dia</option>
+                                }
+                            }
+                        </select>
+                    </td>
+                    <td data-titulo="Dia Libre">
+                        <select class="form-select-lg" name="DiaLibre">
+                            <option value="">-Selecione dia-</option>
+                            @foreach (var itemDia in Model.LstDias)
+                            {
+                                if (item.DiaLibreDef == itemDia.No)
+                                {
+                                    <option value="@itemDia.No" selected>@itemDia.Dia</option>
+                                }
+                                else
+                                {
+                                    <option value="@itemDia.No">@itemDia.Dia</option>
+                                }
+                            }
+                        </select>
+                    </td>
+                    <td data-titulo="Notificar">
+                        @if (item.Notificar)
+                        {
+                            <Label>Si</Label>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-primary" onclick="Aceptar(@item.NKey, '@item.Sucursal')" data-bs-toggle="modal" data-bs-target="#Notificar">
+                                Notificar
+                            </button>
+                        }
+                    </td>
+                    <td data-titulo="Estado">
+                        @if (item.Activo)
+                        {
+                            <Label>Activo</Label>
+                        }
+                        else
+                        {
+                            <label>Inactivo</label>
+                        }
+                    </td>
+                    <td>
+                        @if (Permiso == "3" || Permiso == "4" || Permiso == "5" || Permiso == "6")
+                        {
+                            <a href="~/Personal/Edit/@item.NKey" class="btn btn-info"><i class="fa fa-pencil me-2" aria-hidden="true"></i>Editar</a>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+    @if (Model.lstPersonas != null && Model.lstPersonas.Count > 0)
+    {
+        
+    <tfoot>
+        <tr>
+            <td colspan="4"></td>
+            <td colspan="2">
+                <center>
+                    <button class="btn btn-success " onclick="GuardarPersonal()" type="button">Guardar</button>
+                </center>
+            </td>
+            <td colspan="3"></td>
+        </tr>
+    </tfoot>
+    }
+</table> 
+
+@section scripts { 
+    <script>  
+    </script>
+}

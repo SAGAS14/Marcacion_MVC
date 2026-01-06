@@ -1,0 +1,142 @@
+﻿@model List<Marcacion_MVC.Models.Historico.Modal_HorasLaboradas>
+@using Newtonsoft.Json;
+@{
+    string Permiso = ViewBag.Permiso;
+    ViewBag.Title = "HorasLaboradas";
+}
+
+<div class="card">
+    <div class="card-header">
+        <form action="~/Historial/HorasLaboradas" method="post">
+            <div class="container">
+                <h3>Horarios laborado</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Suc/dep</th>
+                            <th>Fecha Inicio</th>
+                            <th>Fecha Final</th>
+                            <th>Cod Empleado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-titulo="Suc/Dep" style="padding: 0 10px 0 0px">
+                                <select class="form-select" name="Sucursal">
+                                    @if (Permiso == "3" || Permiso == "4" || Permiso == "5" || Permiso == "6")
+                                    {
+                                        <option value="ALL">ALL</option>
+                                    }
+                                    @if (ViewBag.SucDep != null)
+                                    {
+                                        foreach (var item in ViewBag.SucDep)
+                                        {
+                                            if (ViewBag.Sucursal == item)
+                                            {
+                                                <option value="@item" selected>@(item=="0"?"OFICINA":item)</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item">@(item=="0"?"OFICINA":item)</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </td>
+                            <td data-titulo="FechaIni" style="padding: 0 10px 0 0px"><input type="date" class="form-control" name="fechaIni" value="@ViewBag.fechaIni" /></td>
+                            <td data-titulo="FechaFin" style="padding: 0 10px 0 0px"><input type="date" class="form-control" name="fechaFin" value="@ViewBag.fechaFin" /></td>
+                            <td data-titulo="Empleado" style="padding: 0 10px 0 0px"><input type="text" class="form-control" name="CodAsist" value="@ViewBag.CodAsist" /></td>
+                            <td style="padding: 0 10px 0 0px">
+                                <button class="btn btn-info">Buscar</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </form>
+    </div>
+    <div class="card-body">
+
+        @if (Model != null)
+        {
+            foreach (var item in Model.OrderBy(x => x.Sucursal))
+            {
+                TimeSpan totalHorasEsperadas = new TimeSpan(0, 0, 0);
+                TimeSpan totalHorasLaboradas = new TimeSpan(0, 0, 0);
+                <div class="accordion" id="AcordionDias">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="panelsStayOpen-Mostrar-@item.IdEmpleado">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-@item.IdEmpleado" aria-expanded="false" aria-controls="panelsStayOpen-@item.IdEmpleado">
+                                @item.Sucursal | @item.Nombre
+                            </button>
+                        </h2>
+                        <div id="panelsStayOpen-@item.IdEmpleado" class="accordion-collapse collapse" aria-labelledby="panelsStayOpen-Mostrar-@item.IdEmpleado">
+
+                            <div class="accordion-body">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Dia</th>
+                                            <th>Horario Esperado</th>
+                                            <th>Horario Realizado</th>
+                                            <th>Horas Esperadas</th>
+                                            <th>Horas Laboradas</th>
+                                            <th>Horas Descanso</th>
+                                            <th>Observaciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var itemLista in item.HorarioLaborado)
+                                        {
+
+                                            TimeSpan xdiferencia = itemLista.HorasEsperadas - itemLista.DescansoEsperado;
+                                            totalHorasEsperadas += xdiferencia;
+                                            totalHorasLaboradas += itemLista.TiempoLaborado;
+                                            <tr>
+                                                <td>@itemLista.Fecha.ToString("dddd") @itemLista.Fecha.ToString("dd") de @itemLista.Fecha.ToString("MMMM") @itemLista.Fecha.ToString("yyyy")</td>
+                                                <td>@itemLista.HoraInicioDef.ToString(@"hh\:mm\:ss")-@itemLista.HoraFinalDef.ToString(@"hh\:mm\:ss")</td>
+                                                <td>@itemLista.HoraMarcaInicial.ToString(@"hh\:mm\:ss")-@itemLista.HoraMarcaFinal.ToString(@"hh\:mm\:ss")</td>
+                                                <td>@xdiferencia.ToString(@"hh\:mm\:ss")</td>
+                                                <td>@itemLista.TiempoLaborado.ToString(@"hh\:mm\:ss")</td>
+                                                <td>@itemLista.TiempoDescanso.ToString(@"hh\:mm\:ss")</td>
+                                                <td>@itemLista.Comentario</td>
+                                            </tr>
+                                            if (item.IdEmpleado==979)
+                                            {
+
+                                            }
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td>@totalHorasEsperadas.TotalHours.ToString("00"):@totalHorasEsperadas.Minutes.ToString("00") Horas</td>
+                                            <td>@(((uint)totalHorasLaboradas.TotalHours).ToString("00")):@totalHorasLaboradas.Minutes.ToString("00") Horas</td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+
+    </div>
+    <div class="card-footer">
+
+        @if (Model != null)
+        {
+            using (Html.BeginForm("ReportHorasLaboradas", "Historial", FormMethod.Post))
+            {
+                <!-- Campo oculto para enviar el modelo serializado -->
+                <input type="hidden" name="Modelo" value="@JsonConvert.SerializeObject(Model)" />
+                <button class="btn btn-success" type="submit">Descargar <i class="fa-solid fa-file-excel"></i></button>
+            }
+        }
+    </div>
+</div>

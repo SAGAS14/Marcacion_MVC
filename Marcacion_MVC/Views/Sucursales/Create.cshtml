@@ -1,0 +1,198 @@
+﻿@{
+    ViewBag.Title = "Crear Sucursal";
+}
+<div>
+    <a href="~/Sucursales" class="btn btn-dark">Regresar</a>
+</div>
+<form action="~/Sucursales/create" method="post">
+    <div class="card">
+        <div class="card-header">
+            <h2>Crear nueva sucursal</h2>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-lg-6">
+                    <label>No: </label>
+                    <input type="text" placeholder="B001" required name="Sucursal" class="form-control" id="Sucursal" value="" />
+                </div>
+                <div class="col-lg-6">
+                    <label>Abierta: </label>
+                    <div class="checkbox-wrapper-55">
+                        <label class="rocker rocker-small">
+                            <input type="checkbox" name="Estado" id="Estado" value="true" checked="">
+                            <span class="switch-left">Sí</span>
+                            <span class="switch-right">No</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="col-lg-12">
+                    <label>Dirección: </label>
+                    <input type="text" required name="Referencia" class="form-control" id="Referencia" value="" />
+                </div>
+
+                <div class="col-lg-12 text-center">
+                    <h3>Horario</h3>
+                </div>
+                <hr />
+            </div>
+            <div class="accordion" id="AcordionDias">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="panelsStayOpen-MostrarLunes">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-Lunes" aria-expanded="false" aria-controls="panelsStayOpen-Lunes">
+                            LUNES
+                        </button>
+                    </h2>
+                    <div id="panelsStayOpen-Lunes" class="accordion-collapse collapse" aria-labelledby="panelsStayOpen-MostrarLunes">
+                        <div class="accordion-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <label>Inicio</label>
+                                    <input type="time" name="LunesInicio" class="form-control" value="" />
+                                </div>
+                                <div class="col-6">
+                                    <label>Final</label>
+                                    <input type="time" name="LunesCierre" class="form-control" value="" />
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="panelsStayOpen-MostrarMartes">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-Martes" aria-expanded="false" aria-controls="panelsStayOpen-Martes">
+                            MARTES
+                        </button>
+                    </h2>
+                    <div id="panelsStayOpen-Martes" class="accordion-collapse collapse" aria-labelledby="panelsStayOpen-MostrarMartes">
+                        <div class="accordion-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <label>Inicio</label>
+                                    <input type="time" name="MartesInicio" class="form-control" value="" />
+                                </div>
+                                <div class="col-6">
+                                    <label>Final</label>
+                                    <input type="time" name="MartesCierre" class="form-control" value="" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="panelsStayOpen-MostrarMiercoles">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-Miercoles" aria-expanded="false" aria-controls="panelsStayOpen-Miercoles">
+                            MIERCOLES
+                        </button>
+                    </h2>
+                    <div id="panelsStayOpen-Miercoles" class="accordion-collapse collapse" aria-labelledby="panelsStayOpen-MostrarMiercoles">
+                        <div class="accordion-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <label>Inicio</label>
+                                    <input type="time" name="MiercolesInicio" class="form-control" value="" />
+                                </div>
+                                <div class="col-6">
+                                    <label>Final</label>
+                                    <input type="time" name="MiercolesCierre" class="form-control" value="" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="panelsStayOpen-MostrarJueves">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-Jueves" aria-expanded="false" aria-controls="panelsStayOpen-Jueves">
+                            JUEVES
+                        </button>
+                    </h2>
+                    <div id="panelsStayOpen-Jueves" class="accordion-collapse collapse" aria-labelledby="panelsStayOpen-MostrarJueves">
+                        <div class="accordion-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <label>Inicio</label>
+                                    <input type="time" name="JuevesInicio" class="form-control" value="" />
+                                </div>
+                                <div class="col-6">
+                                    <label>Final</label>
+                                    <input type="time" name="JuevesCierre" class="form-control" value="" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="panelsStayOpen-MostrarViernes">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-Viernes" aria-expanded="false" aria-controls="panelsStayOpen-Viernes">
+                            VIERNES
+                        </button>
+                    </h2>
+                    <div id="panelsStayOpen-Viernes" class="accordion-collapse collapse" aria-labelledby="panelsStayOpen-MostrarViernes">
+                        <div class="accordion-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <label>Inicio</label>
+                                    <input type="time" name="ViernesInicio" class="form-control" value="" />
+                                </div>
+                                <div class="col-6">
+                                    <label>Final</label>
+                                    <input type="time" name="ViernesCierre" class="form-control" value="" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="panelsStayOpen-MostrarSabado">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-Sabado" aria-expanded="false" aria-controls="panelsStayOpen-Sabado">
+                            SABADO
+                        </button>
+                    </h2>
+                    <div id="panelsStayOpen-Sabado" class="accordion-collapse collapse" aria-labelledby="panelsStayOpen-MostrarSabado">
+                        <div class="accordion-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <label>Inicio</label>
+                                    <input type="time" name="SabadoInicio" class="form-control" value="" />
+                                </div>
+                                <div class="col-6">
+                                    <label>Final</label>
+                                    <input type="time" name="SabadoCierre" class="form-control" value="" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="panelsStayOpen-MostrarDomingo">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-Domingo" aria-expanded="false" aria-controls="panelsStayOpen-Domingo">
+                            DOMINGO
+                        </button>
+                    </h2>
+                    <div id="panelsStayOpen-Domingo" class="accordion-collapse collapse" aria-labelledby="panelsStayOpen-MostrarDomingo">
+                        <div class="accordion-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <label>Inicio</label>
+                                    <input type="time" name="DomingoInicio" class="form-control" value="" />
+                                </div>
+                                <div class="col-6">
+                                    <label>Final</label>
+                                    <input type="time" name="DomingoCierre" class="form-control" value="" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <div class="form-group">
+                <div class="col-md-offset-6 col-md-10">
+                    <input type="reset" value="Cancelar" class="btn btn-dark" />
+                    <input type="submit" value="Guardar" class="btn btn-success" />
+                </div>
+            </div>
+        </div>
+    </div>
+</form> 

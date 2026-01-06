@@ -1,0 +1,41 @@
+﻿@{
+    ViewBag.Title = "Areas";
+}
+@model List<Marcacion_MVC.Models.Areas.Modal_Areas>
+<div class="card">
+    <div class="card-header">
+        <h3>Areas de oficina</h3> 
+        <button class="btn btn-info"> 
+            <i class="fa fa-plus-circle me-1"  aria-hidden="true"></i>
+            agregar
+        </button>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover table-sm" id="AreasTable">
+            <thead > 
+                <tr>
+                    <td>id</td>
+                    <td>Nombre</td>
+                    <td>Gerente</td>
+                    <td>Estado</td>
+                    <td>Accion</td>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                { 
+                    <tr>
+                        <td data-titulo="id">@item.id</td>
+                        <td data-titulo="Nombre">@item.Nombre</td>
+                        <td data-titulo="Gerente">@item.Gerente</td>
+                        <td data-titulo="Estado">@item.Estado</td>
+                        <td><a class="btn btn-info" href="~/Areas/Edit/@item.id"><i class="fa fa-pencil me-2" aria-hidden="true"></i>Editar</a></td>
+                    </tr>
+                } 
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer">
+
+    </div>
+</div> 

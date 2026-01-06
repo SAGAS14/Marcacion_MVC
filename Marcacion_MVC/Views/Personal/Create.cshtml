@@ -1,0 +1,151 @@
+﻿@model Marcacion_MVC.Models.Personal.Modal_Personal
+
+@{
+    ViewBag.Title = "Edicion";  
+}
+<div>
+    <form action="~/Personal" method="get">
+        <button class="btn btn-dark">Regresar</button>
+    </form>
+</div>
+<div class="card">
+    <div class="card-header">
+        <h3><i>INFORMACIÓN DE NUEVO EMPLEADO</i></h3>
+    </div>
+    <div class="card-body">
+        <div class="container">
+            @using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+                <hr />
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                <div class="form-group">
+                    <div class="col-md-10">
+                        @Html.HiddenFor(model => model.NKey, new { htmlAttributes = new { @class = "form-control"} })
+                    </div>
+                    <div class="mb-3">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                @Html.LabelFor(model => model.Nombre, htmlAttributes: new { @class = "control-label col-md-12" })
+                                @Html.EditorFor(model => model.Nombre, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Nombre, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                @Html.LabelFor(model => model.Apellido, htmlAttributes: new { @class = "control-label col-md-12" })
+                                @Html.EditorFor(model => model.Apellido, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Apellido, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                @Html.LabelFor(model => model.Empresa, htmlAttributes: new { @class = "control-label col-md-12" })
+                                @Html.EditorFor(model => model.Empresa, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Empresa, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                @Html.LabelFor(model => model.Sucursal, htmlAttributes: new { @class = "control-label col-md-12" })
+                                <select class="form-select selectSearch" name="Sucursal" id="Sucursal" onchange="CambiarSuc()">
+                                    <option value="">--Seleccione sucursal--</option>
+                                    @foreach (var item in ViewBag.Sucursales)
+                                    {
+                                        <option value="@item">@(item == "0" ? "OFICINA" : item)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3" style="display:none;" id="AreaDiv">
+                                @Html.LabelFor(model => model.Area, htmlAttributes: new { @class = "control-label col-md-12" })
+                                <select class="form-select selectSearch" name="Area" id="Area" title="Deparamento solo para oficina">
+                                    <option value="" selected>--Selecione departamento--</option>
+                                    @foreach (var item in ViewBag.areas)
+                                    {
+                                        <option value="@item.id">@item.Nombre</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                @Html.LabelFor(model => model.TipoDocumento, htmlAttributes: new { @class = "control-label col-md-12" })
+                                <select class="form-select" name="TipoDocumento">
+                                    <option value="">--Seleccione tipo--</option>
+                                    @foreach (var item in ViewBag.TipoDocumentos)
+                                    {
+                                        <option value="@item.value" selected="@item.select">@item.text</option>
+                                    }
+                                </select>
+                                @Html.ValidationMessageFor(model => model.TipoDocumento, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                @Html.LabelFor(model => model.NumDocumento, htmlAttributes: new { @class = "control-label col-md-12" })
+                                @Html.EditorFor(model => model.NumDocumento, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.NumDocumento, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                @Html.LabelFor(model => model.Telefono, htmlAttributes: new { @class = "control-label col-md-12" })
+                                @Html.EditorFor(model => model.Telefono, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Telefono, "", new { @class = "text-danger" })
+                            </div>
+                            <hr />
+                            <div class="col-12 text-center">
+                                <h4>Permisos/Estado</h4>
+                            </div>
+                            <div class="col-md-2 mb-3">
+
+                                @Html.LabelFor(model => model.Tipo, htmlAttributes: new { @class = "control-label col-md-12" })
+                                <select class="form-select" name="tipo" id="tipo" onchange="CambiarTipo()">
+                                    <option value="">Seleccione permiso</option>
+                                    @foreach (var item in ViewBag.ListTipo)
+                                    {
+                                        <option value="@item.value" selected="@item.select">@item.text</option>
+                                    }
+                                </select>
+                                @Html.ValidationMessageFor(model => model.Tipo, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-2 mb-3" style="display:none;" id="usuarioDiv">
+                                @Html.LabelFor(model => model.Usuario, htmlAttributes: new { @class = "control-label col-md-12" })
+                                @Html.EditorFor(model => model.Usuario, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Usuario, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <div class="checkbox-wrapper-55">
+                                    @Html.LabelFor(model => model.Activo, htmlAttributes: new { @class = "control-label col-md-12" })
+                                    <label class="rocker rocker-small">
+                                        <input type="checkbox" name="Activo" id="Activo" checked="checked">
+                                        <span class="switch-left">Sí</span>
+                                        <span class="switch-right">No</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-offset-2 col-md-10">
+                    <input type="submit" value="Guardar 💾​" class="btn btn-success" />
+                </div>
+            }
+        </div>
+    </div>
+    <div class="card-footer">
+    </div>
+</div>
+@section scripts {
+    <script>
+        function CambiarTipo() {
+            let tipo = $("#tipo").val();
+            if (tipo !== '0') {
+                document.getElementById('usuarioDiv').style.display = 'block';  // Ocultar el div
+            } else {
+                $("#lstPersonas_0__Usuario").val('');
+                document.getElementById('usuarioDiv').style.display = 'none';  // Mostrar el div
+            }
+        }
+        function CambiarSuc() {
+            let tipo = $("#Sucursal").val();
+
+            if (tipo === '0') {
+                document.getElementById('AreaDiv').style.display = 'block';  // Ocultar el div
+            } else {
+                $("#Area").val('');
+                $("#Area").val(null).trigger("change");
+                document.getElementById('AreaDiv').style.display = 'none';  // Mostrar el div
+            }
+
+        }
+    </script>
+}

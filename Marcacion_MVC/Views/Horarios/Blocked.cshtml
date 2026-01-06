@@ -1,0 +1,44 @@
+﻿@model Marcacion_MVC.Models.Horarios.Model_Horarios
+
+@{
+    ViewBag.Title = "Bloquear";
+}
+ 
+
+<div class="card"> 
+    <div class="card-header"> 
+        <h3>¿Realmente desea bloquear este horario?</h3>
+    </div>
+    <div class="card-body">
+        <div class="alert text-bg-info justify-content-center">
+            <h3>
+                Tipo de jornada
+                @Html.DisplayFor(model => model.Jornada) en la @Html.DisplayFor(model => model.Sucursal)
+            </h3>
+            <br />
+            <h4>
+                Hora de inicio de jornada 
+                <b>@Html.DisplayFor(model => model.HoraInicio)</b>
+            </h4>
+            <h4>
+                Hora final de jornada 
+                <b> @Html.DisplayFor(model => model.HoraFinal)</b>
+            </h4>
+            <h4>
+                Tiempo de descanso
+                <b>@Html.DisplayFor(model => model.TiempoDescanso)</b>
+            </h4> 
+        </div>
+    </div>
+    <div class="card-footer">
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.nkey" />
+            <div class="form-actions no-color">
+                <button class="btn btn-danger"><i class="fa fa-ban" aria-hidden="true"></i>Si</button>
+                @Html.ActionLink("​Regresar↩️​", "Mostrar", new { Sucursales = Model.Sucursal },new { Class="btn btn-dark"} )
+            </div>
+        }
+    </div> 
+</div>

@@ -1,0 +1,244 @@
+﻿@model List<Marcacion_MVC.Models.Historico.HorasExtras>
+@{
+
+    string Permiso = ViewBag.Permiso;
+    ViewBag.Title = "Horas Extras";
+} 
+ <style >
+    .dt-button {
+        background-color: #4CAF50; /* Color de fondo */
+        border: none; /* Sin borde */
+        color: white; /* Color del texto */
+        padding: 10px 20px; /* Relleno */
+        text-align: center; /* Alineación del texto */
+        text-decoration: none; /* Sin subrayado */
+        display: inline-block; /* Mostrar en línea */
+        font-size: 16px; /* Tamaño de la fuente */
+        margin: 4px 2px; /* Margen */
+        cursor: pointer; /* Cursor de mano */
+        border-radius: 8px; /* Esquinas redondeadas */
+    }
+
+    .dt-button:hover {
+        background-color: #45a049; /* Color de fondo al pasar el ratón */
+    }
+</style> 
+
+<div class="card">
+    <div class="card-header">
+        <form action="~/Historial/HorasExtras" method="post">
+            <div class="container">
+                <h3>Busqueda de Horas Extras</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Suc/dep</th>
+                            <th>Fecha Inicio</th>
+                            <th>Fecha Final</th>
+                            <th>Cod Empleado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-titulo="Suc/Dep" style="padding: 0 10px 0 0px">
+                                <select class="form-select" name="Sucursal">
+                                    @if (Permiso == "3" || Permiso == "4" || Permiso == "5" || Permiso == "6")
+                                    {
+                                        <option value="ALL">ALL</option>
+                                    }
+                                    @if (ViewBag.SucDep != null)
+                                    {
+                                        foreach (var item in ViewBag.SucDep)
+                                        {
+                                            if (ViewBag.Sucursal == item)
+                                            {
+                                                <option value="@item" selected>@item</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item">@item</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </td>
+                            <td data-titulo="FechaIni" style="padding: 0 10px 0 0px"><input type="date" class="form-control" name="fechaIni" value="@ViewBag.fechaIni" /></td>
+                            <td data-titulo="FechaFin" style="padding: 0 10px 0 0px"><input type="date" class="form-control" name="fechaFin" value="@ViewBag.fechaFin" /></td>
+                            <td data-titulo="Empleado" style="padding: 0 10px 0 0px"><input type="text" class="form-control" name="CodAsist" value="@ViewBag.CodAsist" /></td>
+                            <td style="padding: 0 10px 0 0px">
+                                <input required type="radio" id="Detallado" checked="@(ViewBag.TipoReport=="1"?true:false)" name="TipoReport" value="1">
+                                <label for="Detallado">Detallado</label><br>
+                                <input required type="radio" id="Consolidado" checked="@(ViewBag.TipoReport=="0"?true:false)" name="TipoReport" value="0">
+                                <label for="Consolidado">Consolidado</label>
+                            </td>
+                            <td style="padding: 0 10px 0 0px">
+                                <button class="btn btn-info">Buscar</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </form>
+
+    </div>
+    <div class="card-body">
+        @if (ViewBag.TipoReport == "1")
+        {
+            <h4>Detalle de horas extras</h4>
+
+            <table class="table table-hover" id="tbMarcacion">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Suc/Dep</th>
+                        <th>CodEmpleado</th>
+                        <th>Nombre Empleado</th>
+                        <th>Fecha</th>
+                        <th>Inicio</th>
+                        <th>Fin Definido</th>
+                        <th>Hora Marcacion</th>
+                        <th>Horas Dirunas</th>
+                        <th>Horas Nocturnas</th>
+                        <th>Aplica</th>
+                        <th style="width:50px">Comentario</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.nkey</td>
+                                <td>@item.NombreArea</td>
+                                <td>@item.Asist_Cod</td>
+                                <td>@item.Nombre</td>
+                                <td>@item.FechaEntreda.ToString()</td>
+                                <td>@item.HoraInicio.ToString(@"hh\:mm\:ss")</td>
+                                <td>@item.HoraDefinida.ToString(@"hh\:mm\:ss")</td>
+                                <td>@item.HoraFinMarca.ToString(@"hh\:mm\:ss")</td>
+                                <td>@item.HorasDiurnas.ToString(@"hh\:mm\:ss")</td>
+                                <td>@item.HorasNocturnas.ToString(@"hh\:mm\:ss")</td>
+                                <td data-titulo="Aplica"><input type="checkbox" onchange="Guardar(@item.nkey)" class="form-check" id="AplicaExtra-@item.nkey" name="AplicaNoc" checked="@(item.Aplica)" value="@(item.Aplica)" /></td>
+                                <td>@item.Comentario</td>
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <h4>Horas extras consolidado</h4>
+            <table class="table table-hover" id="tbMarcacion">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Desde</th>
+                        <th>Hasta</th>
+                        <th>Suc/Dep</th>
+                        <th>CodEmpleado</th>
+                        <th>Nombre Empleado</th>
+                        <th>Horas Diurnas</th>
+                        <th>Horas Noctunras</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        foreach (var item in Model.Where(x => x.Aplica).GroupBy(x => new { x.NombreArea, x.Asist_Cod, x.Nombre, x.Aplica }).Select(e => new Marcacion_MVC.Models.Historico.HorasExtras { NombreArea = e.Key.NombreArea, Asist_Cod = e.Key.Asist_Cod, Nombre = e.Key.Nombre, TotalHorasExtrasDiurnas = e.Aggregate(TimeSpan.Zero, (sum, next) => sum + next.HorasDiurnas), TotalHorasExtrasNocturnas = e.Aggregate(TimeSpan.Zero, (sum, next) => sum + next.HorasNocturnas) }))
+                        {
+                            <tr>
+                                <td>@item.nkey</td>
+                                <td>@ViewBag.fechaIni</td>
+                                <td>@ViewBag.FechaFin</td>
+                                <td>@item.NombreArea</td>
+                                <td>@item.Asist_Cod</td>
+                                <td>@item.Nombre</td>
+                                <td>@item.TotalHorasExtrasDiurnas.TotalHours.ToString("00"):@item.TotalHorasExtrasDiurnas.Minutes.ToString("00")</td>
+                                <td>@item.TotalHorasExtrasNocturnas.TotalHours.ToString("00"):@item.TotalHorasExtrasNocturnas.Minutes.ToString("00")</td>
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+            </table>
+        }
+
+    </div>
+    <div class="card-footer">
+        @if (ViewBag.TipoReport == "1")
+        {
+            if (Model != null)
+            {
+                <form action="~/Historial/GenerarInforme" method="post">
+                    <input type="text" style="display:none" name="Sucursal" value="@ViewBag.Sucursal" />
+                    <input type="text" style="display:none" name="FechaIni" value="@ViewBag.fechaIni" />
+                    <input type="text" style="display:none" name="FechaFin" value="@ViewBag.fechaFin" />
+                    <input type="text" style="display:none" name="CodAsist" value="@ViewBag.CodAsist" />
+                    <input type="text" style="display:none" name="tipo" value="4" />
+                    <button class="btn btn-success">Descargar <i class="fa-solid fa-file-excel"></i></button>
+                </form>
+            }
+        }
+        else
+        {
+            if (Model != null)
+            {
+                <!--<form action="~/Historial/GenerarInformeConso" method="post">
+                    <input type="text" style="display:none" name="Sucursal" value="@ViewBag.Sucursal" />
+                    <input type="text" style="display:none" name="FechaIni" value="@ViewBag.fechaIni" />
+                    <input type="text" style="display:none" name="FechaFin" value="@ViewBag.fechaFin" />
+                    <input type="text" style="display:none" name="CodAsist" value="@ViewBag.CodAsist" />
+                    <input type="text" style="display:none" name="tipo" value="6" />
+                    <button class="btn btn-success">Descargar <i class="fa-solid fa-file-excel"></i></button>
+                </form>-->
+            }
+        }
+    </div>
+</div>
+
+@section scripts{
+    <script>
+        $(document).ready(function () {
+            if ($.fn.dataTable.isDataTable('#tbMarcacion')) {
+                var table = $('#tbMarcacion').DataTable();
+                table.destroy();
+            }
+            $('#tbMarcacion').DataTable({
+                dom: 'lBfrtip',
+                buttons: [
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="fa fa-file-excel"></i> Excel'
+                    }
+                ]
+            });
+        });
+         function Guardar(id)
+         {
+             var checkbox = document.getElementById("AplicaExtra-" + id);
+                $.ajax({
+                    type: "GET",
+                    url: "@Url.Content("~/Historial/CambiarAplicaExtra?ID=")" + id + "&Aplica=" + checkbox.checked,
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+                        // Maneja la respuesta del servidor si es necesario
+                        if (response.includes("Error-"))
+                            Swal.fire('ERROR', response, 'warning')
+                        else if (response.includes("ERROR"))
+                            Swal.fire('ADVERTENCIA', response, 'error')
+                        else
+                            Swal.fire('COMPLETADO', response, 'success')
+                    },
+                error: function (error) {
+                    // Maneja errores si los hay
+                    alert(error);
+                }
+             });
+         }
+    </script>
+}

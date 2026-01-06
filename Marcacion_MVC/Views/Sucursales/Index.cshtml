@@ -1,0 +1,261 @@
+﻿@model List<Marcacion_MVC.Models.Sucursales.SucursalesCS>
+@{
+    ViewBag.Title = "Sucursales";
+}
+<style>
+    body {
+        font-family: Arial, sans-serif;
+    }
+
+    #calendar {
+        max-width: 600px;
+        margin: 0 auto;
+        border: 1px solid #ccc;
+        padding: 20px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .month {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+
+    .day {
+        flex: 1;
+        text-align: center;
+        font-weight: bold;
+    }
+
+    .weeks {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .week {
+        display: flex;
+        width: 100%;
+    }
+
+    .date {
+        flex: 1;
+        height: 100px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border: 1px solid #ccc;
+    }
+
+    .empty {
+        background-color: #f9f9f9;
+    }
+
+    .marked {
+        background-color: #4caf50;
+    }
+</style>
+<div class="card">
+    <div class="card-header">
+        Sucursales
+        <a href="~/Sucursales/Create" class="btn btn-info">Crear </a>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-3">
+            </div>
+            <div class="col-6">
+                <h3>Mes a validar</h3>
+                <input type="month" value="@ViewBag.Month" class="form-control" name="Month" id="Month" />
+            </div>
+            <div class="col-3">
+            </div>
+        </div> 
+        <table class="table table-bordered" id="tbSucursales">
+            <thead>
+                <tr>
+                    <th>Sucursal</th>
+                    <th>Lunes</th>
+                    <th>Martes</th>
+                    <th>Miércoles</th>
+                    <th>Jueves</th>
+                    <th>Viernes</th>
+                    <th>Sábado</th>
+                    <th>Domingo</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td data-titulo="Sucursal">@item.Sucursal</td>
+                            <td>@item.LunesInicio-@item.LunesCierre</td>
+                            <td>@item.MartesInicio-@item.MartesCierre</td>
+                            <td>@item.MiercolesInicio-@item.MiercolesCierre</td>
+                            <td>@item.JuevesInicio-@item.JuevesCierre</td>
+                            <td>@item.ViernesInicio-@item.ViernesCierre</td>
+                            <td>
+                                @if (item.SabadoInicio.TotalHours == 0)
+                                {
+                                    <label>Cerrado</label>
+                                }
+                                else
+                                {
+                                    <label>
+                                        @item.SabadoInicio-@item.SabadoCierre
+                                    </label>
+                                }
+                            </td>
+                            <td>
+                                @if (item.DomingoInicio.TotalHours == 0)
+                                {
+                                    <label>Cerrado</label>
+                                }
+                                else
+                                {
+                                    <label>
+                                        @item.DomingoInicio - @item.DomingoCierre
+                                    </label>
+                                }
+                            </td>
+                            <td>
+                                @if (item.Estado)
+                                {
+                                    <label>Aperturada</label>
+                                }
+                                else
+                                {
+                                    <label>Cerrado</label>
+                                }
+                            </td>
+                            <td>
+                                <button class="btn btn-secondary" onclick="validar('@item.Sucursal')" data-bs-toggle="modal" data-bs-target="#Validar"><i class="fa fa-eye me-2" aria-hidden="true"></i>Validar</button>
+                                <a href="~/Sucursales/Edit/@item.NKey" class="btn btn-info"><i class="fa fa-pencil me-2" aria-hidden="true"></i>Editar</a>
+                            </td>
+                        </tr>
+                    }
+                }
+
+
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer">
+
+    </div>
+</div> 
+
+<div class="modal fade" id="Validar" tabindex="-1" aria-labelledby="Validar" aria-hidden="true">
+    <div class="modal-dialog" style="max-width: 40% !important; ">
+        <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">Validacion de horarios asignados</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h3>Calendario del mes actual</h3>
+                    <div id="calendar">
+                        <div class="month">
+                            <div class="day">Dom</div>
+                            <div class="day">Lun</div>
+                            <div class="day">Mar</div>
+                            <div class="day">Mié</div>
+                            <div class="day">Jue</div>
+                            <div class="day">Vie</div>
+                            <div class="day">Sáb</div>
+                        </div>
+                        <div class="weeks">
+                            <!-- Aquí se generarán las semanas y días del mes -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button> 
+                </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            $('#tbSucursales').DataTable();
+        });
+    </script>
+
+
+    <script>
+        async function fetchHorarios(Sucursal, Mes, year) {
+            try {
+                const response = await fetch('/Sucursales/Validar?Sucursal=' + Sucursal + '&Mes=' + Mes + '&Year=' + year);
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                return [];
+            }
+        }
+
+        function generateCalendar(month, year, markedDates) {
+            const weeks = document.querySelector('.weeks');
+            weeks.innerHTML = ''; // Limpiar cualquier semana existente
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            let date = 1;
+            for (let i = 0; i < 6; i++) { // Máximo 6 filas
+                let week = document.createElement('div');
+                week.className = 'week';
+
+                for (let j = 0; j < 7; j++) {
+                    let day = document.createElement('div');
+                    day.className = 'date';
+
+                    if (i === 0 && j < firstDay) {
+                        // Dejar los días vacíos antes del primer día del mes
+                        day.className += ' empty';
+                    } else if (date > daysInMonth) {
+                        day.className += ' empty';
+                    } else {
+                        day.innerText = date;
+                        const currentDate = `${year}-${(month + 1).toString().padStart(2, '0')}-${date.toString().padStart(2, '0')}`;
+                        if (markedDates.includes(currentDate)) {
+                            day.className += ' marked';
+                        }
+                        date++;
+                    }
+
+                    week.appendChild(day);
+                }
+
+                weeks.appendChild(week); 
+            }
+        }
+        function parseDate(jsonDate) {
+            // Extraer el valor de milisegundos de la cadena JSON
+            const timestamp = parseInt(jsonDate.replace(/\/Date\((\d+)\)\//, '$1'), 10);
+            return new Date(timestamp);
+        }
+        async function  validar(Suc)
+        {
+            let today = $("#Month").val()
+            if (today === "") { 
+                Swal.fire('ADVERTENCIA', 'Por favor seleccione un mes para validar', 'warning')
+            } else { 
+                const [year, month] = today.split('-');
+                const horarios = await fetchHorarios(Suc, month, year);
+                const markedDates = horarios.map(h => {
+                    const date = parseDate(h.Fecha);
+                    return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`;
+                });
+
+                generateCalendar(parseInt(month) - 1, parseInt(year), markedDates);
+            }
+        }
+    </script>
+
+}
